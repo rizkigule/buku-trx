@@ -14,6 +14,9 @@
       --text: #0f172a;
       --green: #16a34a;
       --border: #e2e8f0;
+      --ui-scale: 1;
+      --vp-w: 390px;
+      --vp-h: 844px;
     }
     *, *::before, *::after {
       box-sizing: border-box;
@@ -34,7 +37,7 @@
       min-width: 0;
       background: var(--bg);
       color: var(--text);
-      font-size: 14px;
+      font-size: calc(14px * var(--ui-scale));
       font-weight: 800;
       display: flex;
       flex-direction: column;
@@ -63,12 +66,29 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
     .header h1 {
-      font-size: 0.94rem;
+      font-size: calc(0.94rem * var(--ui-scale));
       font-weight: 900;
       letter-spacing: 0.2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .device-badge {
+      font-size: 0.66rem;
+      background: rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .live-clock {
       font-size: 0.72rem;
@@ -97,7 +117,7 @@
       border-radius: 8px;
       background: #ffffff;
       color: #475569;
-      font-size: 0.78rem;
+      font-size: calc(0.78rem * var(--ui-scale));
       font-weight: 900;
       letter-spacing: 0.2px;
       cursor: pointer;
@@ -154,7 +174,7 @@
       align-items: center;
     }
     .profit-value {
-      font-size: 1.48rem;
+      font-size: calc(1.48rem * var(--ui-scale));
       font-weight: 900;
       color: var(--green);
       letter-spacing: -0.3px;
@@ -184,7 +204,7 @@
       overflow: hidden;
     }
     .card-title {
-      font-size: 0.88rem;
+      font-size: calc(0.88rem * var(--ui-scale));
       font-weight: 900;
       color: var(--blue-dark);
       margin-bottom: 7px;
@@ -218,7 +238,7 @@
       display: block;
       width: 100%;
       text-align: center;
-      font-size: 0.73rem;
+      font-size: calc(0.73rem * var(--ui-scale));
       font-weight: 800;
       margin-bottom: 3px;
       color: #334155;
@@ -236,7 +256,7 @@
       padding: 0 6px;
       border: 1.5px solid #cbd5e1;
       border-radius: 6px;
-      font-size: 0.82rem;
+      font-size: calc(0.82rem * var(--ui-scale));
       font-weight: 800;
       line-height: 1.2;
       background: #fff;
@@ -290,7 +310,7 @@
       border: 1.5px solid #cbd5e1;
       border-radius: 6px;
       font-weight: 800;
-      font-size: 0.74rem;
+      font-size: calc(0.74rem * var(--ui-scale));
       line-height: 1.2;
       cursor: pointer;
       background: #f8fafc;
@@ -311,7 +331,7 @@
 
     .input-currency {
       height: 44px !important;
-      font-size: 1.38rem !important;
+      font-size: calc(1.38rem * var(--ui-scale)) !important;
       font-weight: 900;
       text-align: center;
       letter-spacing: 0.4px;
@@ -323,7 +343,7 @@
     }
     .input-pelanggan {
       height: 32px !important;
-      font-size: 0.86rem !important;
+      font-size: calc(0.86rem * var(--ui-scale)) !important;
       font-weight: 800;
       text-align: center;
       padding: 0 8px !important;
@@ -355,7 +375,7 @@
     .pelanggan-suggest-item {
       height: 24px;
       padding: 0 8px;
-      font-size: 0.78rem;
+      font-size: calc(0.78rem * var(--ui-scale));
       font-weight: 800;
       color: var(--text);
       text-align: left;
@@ -382,7 +402,7 @@
     }
     .profit-input {
       height: 28px !important;
-      font-size: 0.84rem !important;
+      font-size: calc(0.84rem * var(--ui-scale)) !important;
       font-weight: 900;
       text-align: center;
       padding: 0 4px !important;
@@ -413,7 +433,7 @@
       color: #fff;
       border: none;
       border-radius: 7px;
-      font-size: 0.84rem;
+      font-size: calc(0.84rem * var(--ui-scale));
       font-weight: 900;
       letter-spacing: 0.3px;
       cursor: pointer;
@@ -462,7 +482,7 @@
       width: 100%;
       min-width: 0;
       height: 28px;
-      font-size: 0.76rem;
+      font-size: calc(0.76rem * var(--ui-scale));
       font-weight: 800;
       line-height: 1.2;
       padding: 0 6px;
@@ -498,7 +518,7 @@
       width: 100%;
       min-width: 0;
       height: 28px;
-      font-size: 0.76rem;
+      font-size: calc(0.76rem * var(--ui-scale));
       font-weight: 800;
       line-height: 1.2;
       padding: 0 5px;
@@ -511,7 +531,7 @@
       width: 100%;
       min-width: 0;
       height: 28px;
-      font-size: 0.76rem;
+      font-size: calc(0.76rem * var(--ui-scale));
       font-weight: 800;
       line-height: 1.2;
       padding-left: 5px;
@@ -582,7 +602,7 @@
       gap: 5px;
     }
     .badge {
-      font-size: 0.68rem;
+      font-size: calc(0.68rem * var(--ui-scale));
       font-weight: 900;
       padding: 1px 5px;
       border-radius: 4px;
@@ -595,7 +615,7 @@
       border-radius: 6px;
       background: #dbeafe;
       color: var(--blue-dark);
-      font-size: 0.95rem;
+      font-size: calc(0.95rem * var(--ui-scale));
       font-weight: 900;
       display: inline-flex;
       align-items: center;
@@ -609,7 +629,7 @@
       min-width: 0;
     }
     .rekap-stack-row {
-      font-size: 0.82rem;
+      font-size: calc(0.82rem * var(--ui-scale));
       font-weight: 800;
       color: var(--text);
       white-space: nowrap;
@@ -619,13 +639,13 @@
     .badge-transfer { background: #dbeafe; color: var(--blue-dark); }
     .badge-tarik { background: #fee2e2; color: #991b1b; }
     .trx-time {
-      font-size: 0.75rem;
+      font-size: calc(0.75rem * var(--ui-scale));
       color: #475569;
       font-weight: 800;
     }
     .trx-bottom {
       margin-top: 3px;
-      font-size: 0.84rem;
+      font-size: calc(0.84rem * var(--ui-scale));
       font-weight: 800;
       color: var(--text);
       white-space: nowrap;
@@ -643,7 +663,7 @@
     }
     .trx-profit {
       font-weight: 900;
-      font-size: 0.86rem;
+      font-size: calc(0.86rem * var(--ui-scale));
       color: var(--green);
       white-space: nowrap;
     }
@@ -656,7 +676,7 @@
       border: none;
       padding: 4px 7px;
       border-radius: 5px;
-      font-size: 0.72rem;
+      font-size: calc(0.72rem * var(--ui-scale));
       font-weight: 800;
       cursor: pointer;
     }
@@ -666,7 +686,7 @@
       border: none;
       padding: 4px 7px;
       border-radius: 5px;
-      font-size: 0.72rem;
+      font-size: calc(0.72rem * var(--ui-scale));
       font-weight: 800;
       cursor: pointer;
     }
@@ -706,7 +726,7 @@
       background: #eff6ff;
       border: 1px solid #bfdbfe;
       color: var(--blue-dark);
-      font-size: 0.73rem;
+      font-size: calc(0.73rem * var(--ui-scale));
       text-align: center;
     }
     .rekap-lock-banner.visible {
@@ -755,7 +775,7 @@
       cursor: default;
     }
     .sum-label {
-      font-size: 0.68rem;
+      font-size: calc(0.68rem * var(--ui-scale));
       color: #475569;
       text-transform: uppercase;
       margin-bottom: 2px;
@@ -764,7 +784,7 @@
       text-overflow: ellipsis;
     }
     .sum-val {
-      font-size: 0.84rem;
+      font-size: calc(0.84rem * var(--ui-scale));
       font-weight: 900;
       color: var(--green);
       white-space: nowrap;
@@ -787,7 +807,7 @@
     }
     .input-laba-nom {
       height: 36px !important;
-      font-size: 1.02rem !important;
+      font-size: calc(1.02rem * var(--ui-scale)) !important;
       font-weight: 900 !important;
       text-align: center;
       padding: 0 6px !important;
@@ -820,13 +840,13 @@
       border-color: #fca5a5;
     }
     .laba-calc-item {
-      font-size: 0.86rem;
+      font-size: calc(0.86rem * var(--ui-scale));
       font-weight: 900;
       color: #334155;
       white-space: nowrap;
     }
     .laba-calc-untung {
-      font-size: 0.86rem;
+      font-size: calc(0.86rem * var(--ui-scale));
       font-weight: 900;
       color: #334155;
       white-space: nowrap;
@@ -1179,13 +1199,132 @@
     .btn-cancel { background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; }
     .btn-confirm.danger { background: var(--red); color: #fff; }
     .empty-state { text-align: center; padding: 14px; color: #475569; font-size: 0.82rem; font-weight: 400 !important; }
+
+    /* ==================== ADAPTASI LAYAR BERDASARKAN MODEL PERANGKAT ==================== */
+    html.device-phone-compact .container {
+      padding: 5px 6px 3px 6px;
+    }
+    html.device-phone-compact .card {
+      padding: 7px 7px;
+      margin-bottom: 5px;
+    }
+    html.device-phone-compact .input-currency {
+      height: 40px !important;
+    }
+    html.device-phone-compact .btn-submit {
+      min-width: 142px;
+      padding: 0 12px;
+    }
+    html.device-phone-compact .device-badge {
+      display: none;
+    }
+
+    html.device-phone-large .container {
+      padding: 7px 10px 5px 10px;
+    }
+    html.device-phone-large .input-currency {
+      height: 48px !important;
+    }
+    html.device-phone-large .input-laba-nom {
+      height: 40px !important;
+    }
+    html.device-phone-large .nav-tab-btn {
+      height: 34px;
+    }
+
+    html.device-tablet .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 10px 14px 8px 14px;
+    }
+    html.device-tablet .nav-tabs {
+      max-width: 720px;
+      margin: 0 auto;
+      gap: 10px;
+      padding: 6px 14px calc(10px + env(safe-area-inset-bottom, 0px)) 14px;
+    }
+    html.device-tablet .nav-tab-btn {
+      height: 38px;
+    }
+    html.device-tablet .profit-banner {
+      padding: 9px 26px;
+      margin-bottom: 8px;
+    }
+    html.device-tablet .card {
+      padding: 11px 14px;
+      margin-bottom: 8px;
+    }
+    html.device-tablet select,
+    html.device-tablet input[type="text"],
+    html.device-tablet .date-trigger-btn,
+    html.device-tablet .radio-label {
+      height: 34px;
+    }
+    html.device-tablet .input-currency {
+      height: 52px !important;
+    }
+    html.device-tablet .input-laba-nom {
+      height: 44px !important;
+    }
+    html.device-tablet .btn-submit {
+      height: 40px;
+      min-width: 210px;
+    }
+
+    html.device-desktop .header {
+      padding: 8px 16px;
+    }
+    html.device-desktop .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 16px 8px 16px;
+    }
+    html.device-desktop .nav-tabs {
+      max-width: 960px;
+      margin: 0 auto;
+      gap: 10px;
+      padding: 6px 16px calc(9px + env(safe-area-inset-bottom, 0px)) 16px;
+    }
+    html.device-desktop .nav-tab-btn {
+      height: 36px;
+    }
+    html.device-desktop .profit-banner {
+      padding: 8px 24px;
+      margin-bottom: 8px;
+    }
+    html.device-desktop .card {
+      padding: 10px 14px;
+      margin-bottom: 8px;
+    }
+    html.device-desktop select,
+    html.device-desktop input[type="text"],
+    html.device-desktop .date-trigger-btn,
+    html.device-desktop .radio-label {
+      height: 32px;
+    }
+    html.device-desktop .input-currency {
+      height: 48px !important;
+    }
+    html.device-desktop .input-laba-nom {
+      height: 42px !important;
+    }
+    html.device-desktop .btn-submit {
+      height: 38px;
+      min-width: 200px;
+    }
+    html.device-desktop .trx-item {
+      padding: 8px 12px;
+    }
   </style>
 </head>
 <body>
 
   <div class="header">
     <h1>BUKU TRANSAKSI • ULE CELL</h1>
-    <span class="live-clock" id="liveClock">--/--/---- --:--</span>
+    <div class="header-meta">
+      <span class="device-badge" id="deviceBadge">Mendeteksi...</span>
+      <span class="live-clock" id="liveClock">--/--/---- --:--</span>
+    </div>
   </div>
 
   <div class="container">
@@ -1498,6 +1637,81 @@
     let editingRekapId = null;
     let editingRekapIsoDate = '';
     let editingRekapTimeSuffix = '00:00:00';
+
+    /* ==================== DETEKSI PERANGKAT & ADAPTASI UKURAN LAYAR ==================== */
+    function deteksiDanTerapkanUkuranPerangkat() {
+      const ua = navigator.userAgent || '';
+      const maxTouch = navigator.maxTouchPoints || 0;
+      const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+      const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+      const shortSide = Math.min(vw, vh);
+
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && maxTouch > 1);
+      const isTablet = /iPad|Tablet|PlayBook/i.test(ua) || (isAndroid && !/Mobile/i.test(ua)) || (maxTouch > 0 && shortSide >= 600);
+      const isPhone = !isTablet && (isAndroid || isIOS || /Mobi|Phone/i.test(ua) || (maxTouch > 0 && shortSide < 600));
+
+      let deviceClass = 'device-phone-65';
+      let deviceLabel = 'HP 6.5"';
+
+      if (isTablet) {
+        deviceClass = 'device-tablet';
+        deviceLabel = 'Tablet';
+      } else if (!isPhone && vw >= 900) {
+        deviceClass = 'device-desktop';
+        deviceLabel = 'Laptop/PC';
+      } else if (shortSide > 0 && shortSide <= 350) {
+        deviceClass = 'device-phone-compact';
+        deviceLabel = 'HP Kecil';
+      } else if (shortSide >= 412 || vh >= 880) {
+        deviceClass = 'device-phone-large';
+        deviceLabel = 'HP 6.7"+';
+      } else {
+        deviceClass = 'device-phone-65';
+        deviceLabel = 'HP 6.5"';
+      }
+
+      const root = document.documentElement;
+      const body = document.body;
+      const allDeviceClasses = [
+        'device-phone-compact',
+        'device-phone-65',
+        'device-phone-large',
+        'device-tablet',
+        'device-desktop'
+      ];
+
+      allDeviceClasses.forEach(cls => {
+        root.classList.remove(cls);
+        if (body) body.classList.remove(cls);
+      });
+
+      root.classList.add(deviceClass);
+      if (body) body.classList.add(deviceClass);
+
+      let scaleFactor = 1;
+      if (deviceClass === 'device-phone-compact') {
+        scaleFactor = Math.max(0.86, Math.min(0.96, vw / 360));
+      } else if (deviceClass === 'device-phone-65') {
+        scaleFactor = Math.max(0.94, Math.min(1.04, vw / 390));
+      } else if (deviceClass === 'device-phone-large') {
+        scaleFactor = Math.max(1.0, Math.min(1.14, vw / 412));
+      } else if (deviceClass === 'device-tablet') {
+        scaleFactor = Math.max(1.06, Math.min(1.24, Math.min(vw / 768, vh / 900)));
+      } else if (deviceClass === 'device-desktop') {
+        scaleFactor = Math.max(1.0, Math.min(1.18, Math.min(vw / 1280, vh / 760)));
+      }
+
+      root.style.setProperty('--ui-scale', scaleFactor.toFixed(3));
+      root.style.setProperty('--vp-w', vw + 'px');
+      root.style.setProperty('--vp-h', vh + 'px');
+
+      const badgeEl = document.getElementById('deviceBadge');
+      if (badgeEl) {
+        badgeEl.textContent = `${deviceLabel} • ${vw}x${vh}`;
+        badgeEl.title = `Perangkat terdeteksi: ${deviceLabel} (${vw}x${vh}px)`;
+      }
+    }
 
     function getRekapHariIniItem() {
       const todayPrefix = getTodayString(); // dd/MM/yyyy
@@ -2921,7 +3135,14 @@
       perbaruiStatusKunciRekap();
     }
 
+    deteksiDanTerapkanUkuranPerangkat();
+    window.addEventListener('resize', deteksiDanTerapkanUkuranPerangkat);
+    window.addEventListener('orientationchange', function() {
+      setTimeout(deteksiDanTerapkanUkuranPerangkat, 80);
+    });
+
     window.onload = function() {
+      deteksiDanTerapkanUkuranPerangkat();
       const todayIsoInit = getTodayISO();
       const todayIndoInit = isoToIndoDate(todayIsoInit);
       const localDraftInit = bacaSemuaDraftLokal();
