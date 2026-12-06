@@ -1122,11 +1122,15 @@
         const m = String(r.waktu || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/);
         const tgl = m ? String(parseInt(m[1], 10)) : String(r.waktu || '');
         const itemIso = m ? `${m[3]}-${m[2]}-${m[1]}` : '';
-        const bolehEdit = isEd || itemIso === todayIso || itemIso === yesterdayIso;
+        const isToday = itemIso === todayIso;
+        const bolehEdit = isEd || isToday || itemIso === yesterdayIso;
         const editBtnHtml = bolehEdit
           ? `<button type="button" class="btn-edit-rekap ${isEd?'editing':''}" onclick="mulaiEditRekap('${r.id}')">${isEd?'Mengedit':'Edit'}</button>`
           : '';
-        return `<div class="trx-item"><span class="rekap-date-box">${escapeHtml(tgl)}</span><div class="trx-left"><div class="rekap-stacked-lines"><div class="rekap-stack-row">Saldo Rp ${formatRupiah(r.saldo)}</div><div class="rekap-stack-row">Omzet Rp ${formatRupiah(r.omzet)}</div></div></div><div class="trx-right"><div class="trx-profit ${u<0?'loss':''}">Rp ${formatRupiah(u)}</div>${editBtnHtml}</div></div>`;
+        const delBtnHtml = isToday
+          ? `<button type="button" class="btn-del" onclick="bukaModalHapusRekap('${r.id}')">Hapus</button>`
+          : '';
+        return `<div class="trx-item"><span class="rekap-date-box">${escapeHtml(tgl)}</span><div class="trx-left"><div class="rekap-stacked-lines"><div class="rekap-stack-row">Saldo Rp ${formatRupiah(r.saldo)}</div><div class="rekap-stack-row">Omzet Rp ${formatRupiah(r.omzet)}</div></div></div><div class="trx-right"><div class="trx-profit ${u<0?'loss':''}">Rp ${formatRupiah(u)}</div>${editBtnHtml}${delBtnHtml}</div></div>`;
       }).join('');
       perbaruiStatusKunciRekap();
     }
@@ -1138,18 +1142,35 @@
       $('detailHapusInfo').textContent = item ? `${item.jenis} - ${item.aplikasi} - Rp ${formatRupiah(item.nominal)} (${item.waktu})` : 'Data terpilih';
       $('modalHapus').style.display = 'flex';
     }
+    function bukaModalHapusRekap(id) {
+      deleteTargetId = id; deleteTargetType = 'rekap';
+      const item = allRekapLaba.find(r => String(r.id) === String(id));
+      $('modalHapusTitle').textContent = 'Yakin menghapus rekap laba ini ?';
+      $('detailHapusInfo').textContent = item ? `Saldo Rp ${formatRupiah(item.saldo)} • Untung Rp ${formatRupiah(item.untung)} (${item.waktu})` : 'Data rekap terpilih';
+      $('modalHapus').style.display = 'flex';
+    }
     function tutupModalHapus() { deleteTargetId = null; $('modalHapus').style.display = 'none'; }
     function eksekusiHapus() {
       if (!deleteTargetId) return;
-      const btn = $('btnKonfirmasiHapus'), tid = deleteTargetId;
+      const btn = $('btnKonfirmasiHapus'), tid = deleteTargetId, ttype = deleteTargetType;
       btn.disabled = true; btn.textContent = 'Menghapus...';
-      google.script.run.withSuccessHandler(function(res) {
-        btn.disabled = false; btn.textContent = 'Ya, Hapus';
-        if (res && res.transactions) allTransactions = res.transactions;
-        else allTransactions = allTransactions.filter(t => String(t.id) !== String(tid));
-        cachedCustomerNames = null;
-        renderTransaksi(); tutupModalHapus();
-      }).withFailureHandler(function() { btn.disabled = false; btn.textContent = 'Ya, Hapus'; }).hapusTransaksi(tid);
+      if (ttype === 'rekap') {
+        google.script.run.withSuccessHandler(function(res) {
+          btn.disabled = false; btn.textContent = 'Ya, Hapus';
+          if (editingRekapId === String(tid)) { editingRekapId = null; editingRekapIsoDate = ''; }
+          allRekapLaba = (res && res.rekapLaba) || [];
+          if (res && res.modalAwal) modalAwalNilai = Number(res.modalAwal) || 1000000;
+          renderRekapLaba(); tutupModalHapus();
+        }).withFailureHandler(function() { btn.disabled = false; btn.textContent = 'Ya, Hapus'; }).hapusRekapLaba(tid);
+      } else {
+        google.script.run.withSuccessHandler(function(res) {
+          btn.disabled = false; btn.textContent = 'Ya, Hapus';
+          if (res && res.transactions) allTransactions = res.transactions;
+          else allTransactions = allTransactions.filter(t => String(t.id) !== String(tid));
+          cachedCustomerNames = null;
+          renderTransaksi(); tutupModalHapus();
+        }).withFailureHandler(function() { btn.disabled = false; btn.textContent = 'Ya, Hapus'; }).hapusTransaksi(tid);
+      }
     }
 
     function escapeHtml(t) {
