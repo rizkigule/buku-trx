@@ -5,1354 +5,188 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>BUKU TRANSAKSI • ULE CELL</title>
   <style>
-    :root {
-      --blue: #1d4ed8;
-      --blue-dark: #1e3a8a;
-      --red: #dc2626;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --green: #16a34a;
-      --border: #e2e8f0;
-      --ui-scale: 1;
-      --vp-w: 390px;
-      --vp-h: 844px;
-    }
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      font-weight: 800;
-      -webkit-tap-highlight-color: transparent;
-    }
-    html, body {
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      -webkit-text-size-adjust: 100%;
-    }
-    body {
-      min-width: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-size: calc(14px * var(--ui-scale));
-      font-weight: 800;
-      display: flex;
-      flex-direction: column;
-    }
-
-    input, select, button, option, label, span, div, h1, h3 {
-      font-weight: 800;
-      -webkit-font-smoothing: antialiased;
-    }
-    .profit-value, .input-currency, .header h1, .btn-submit {
-      font-weight: 900 !important;
-    }
-
-    /* Header Tetap di Atas */
-    .header {
-      width: 100%;
-      flex-shrink: 0;
-      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue) 55%, var(--red) 100%);
-      color: #fff;
-      padding: 7px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      z-index: 100;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-    }
-    .header h1 {
-      font-size: calc(0.94rem * var(--ui-scale));
-      font-weight: 900;
-      letter-spacing: 0.2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .header-meta {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-    .live-clock {
-      font-size: 0.72rem;
-      background: rgba(255,255,255,0.22);
-      padding: 3px 7px;
-      border-radius: 5px;
-      font-weight: 800;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    /* Navigasi Tab Utama (TRX vs UNTUNG MODAL) */
-    .nav-tabs {
-      width: 100%;
-      flex-shrink: 0;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 2px 8px calc(2px + env(safe-area-inset-bottom, 0px)) 8px;
-      background: var(--bg);
-      border-top: 1px solid var(--border);
-    }
-    .nav-tab-btn {
-      height: 31px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      background: #ffffff;
-      color: #475569;
-      font-size: calc(0.78rem * var(--ui-scale));
-      font-weight: 900;
-      letter-spacing: 0.2px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-    }
-    .nav-tab-btn.active {
-      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue) 100%);
-      color: #ffffff;
-      border-color: var(--blue-dark);
-      box-shadow: 0 2px 5px rgba(29, 78, 216, 0.25);
-    }
-
-    /* Container Utama */
-    .container {
-      width: 100%;
-      max-width: 100%;
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      margin: 0;
-      padding: 6px 8px 2px 8px;
-      overflow: hidden;
-    }
-    .tab-pane {
-      width: 100%;
-      flex: 1;
-      min-height: 0;
-      display: none;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .tab-pane.active {
-      display: flex;
-    }
-
-    /* Kartu Untung Terpusat Sesuai Lebar Nominal */
-    .profit-banner {
-      width: fit-content;
-      max-width: 100%;
-      align-self: center;
-      flex-shrink: 0;
-      background: var(--card);
-      padding: 7px 18px;
-      border-radius: 10px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-      margin-bottom: 6px;
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-    }
-    .profit-value {
-      font-size: calc(1.48rem * var(--ui-scale));
-      font-weight: 900;
-      color: var(--green);
-      letter-spacing: -0.3px;
-      text-align: center;
-      white-space: nowrap;
-    }
-    .profit-value.loss {
-      color: var(--red);
-    }
-
-    /* Card Compact */
-    .card {
-      width: 100%;
-      flex-shrink: 0;
-      background: var(--card);
-      border-radius: 10px;
-      padding: 8px 9px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-      margin-bottom: 6px;
-    }
-    .card-history {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      margin-bottom: 0;
-      overflow: hidden;
-    }
-    .card-title {
-      font-size: calc(0.88rem * var(--ui-scale));
-      font-weight: 900;
-      color: var(--blue-dark);
-      margin-bottom: 7px;
-      padding-bottom: 5px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* Baris 1: Aplikasi | Jenis Transaksi | Untung (Otomatis) */
-    .form-row-3 {
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 0.95fr);
-      gap: 5px;
-      margin-bottom: 8px;
-      width: 100%;
-    }
-    .form-row-3 > div {
-      min-width: 0;
-      width: 100%;
-    }
-
-    /* Baris 2: Nominal Full Width */
-    .form-row-1 {
-      margin-bottom: 8px;
-      width: 100%;
-    }
-
-    .form-label-center {
-      display: block;
-      width: 100%;
-      text-align: center;
-      font-size: calc(0.73rem * var(--ui-scale));
-      font-weight: 800;
-      margin-bottom: 3px;
-      color: #334155;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    select, input[type="text"], .date-trigger-btn {
-      display: block;
-      width: 100%;
-      min-width: 0;
-      max-width: 100%;
-      height: 28px;
-      padding: 0 6px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: calc(0.82rem * var(--ui-scale));
-      font-weight: 800;
-      line-height: 1.2;
-      background: #fff;
-      color: var(--text);
-      -webkit-appearance: none;
-      appearance: none;
-    }
-    .date-trigger-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    select {
-      padding-right: 17px;
-      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-      background-repeat: no-repeat;
-      background-position: right 4px center;
-      background-size: 11px;
-    }
-    #aplikasiSelect {
-      text-align: center;
-      text-align-last: center;
-      font-weight: 800;
-      padding-left: 14px;
-      padding-right: 16px;
-    }
-    select:focus, input:focus, .date-trigger-btn:focus {
-      outline: none;
-      border-color: var(--blue);
-    }
-
-    .radio-group {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 3px;
-      width: 100%;
-    }
-    .radio-option { min-width: 0; }
-    .radio-option input { display: none; }
-    .radio-label {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 28px;
-      padding: 0 2px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 6px;
-      font-weight: 800;
-      font-size: calc(0.74rem * var(--ui-scale));
-      line-height: 1.2;
-      cursor: pointer;
-      background: #f8fafc;
-      color: #475569;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-    .radio-option input:checked + .radio-label.transfer {
-      background: #eff6ff;
-      border-color: var(--blue);
-      color: var(--blue);
-    }
-    .radio-option input:checked + .radio-label.tarik {
-      background: #fef2f2;
-      border-color: var(--red);
-      color: var(--red);
-    }
-
-    .input-currency {
-      height: 44px !important;
-      font-size: calc(1.38rem * var(--ui-scale)) !important;
-      font-weight: 900;
-      text-align: center;
-      letter-spacing: 0.4px;
-      padding: 0 10px !important;
-    }
-    .pelanggan-wrap {
-      position: relative;
-      width: 100%;
-    }
-    .input-pelanggan {
-      height: 32px !important;
-      font-size: calc(0.86rem * var(--ui-scale)) !important;
-      font-weight: 800;
-      text-align: center;
-      padding: 0 8px !important;
-    }
-    .input-pelanggan::placeholder {
-      font-weight: 700;
-      color: #94a3b8;
-    }
-    .pelanggan-suggest-list {
-      display: none;
-      position: absolute;
-      top: calc(100% + 1px);
-      left: 0;
-      right: auto;
-      width: 25%;
-      max-height: 120px;
-      background: #ffffff;
-      border: 1.5px solid var(--blue);
-      border-radius: 6px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      z-index: 250;
-    }
-    .pelanggan-suggest-list.open {
-      display: block;
-    }
-    .pelanggan-suggest-item {
-      height: 24px;
-      padding: 0 8px;
-      font-size: calc(0.78rem * var(--ui-scale));
-      font-weight: 800;
-      color: var(--text);
-      text-align: left;
-      border-bottom: 1px solid #f1f5f9;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      min-width: 0;
-    }
-    .pelanggan-suggest-item:last-child {
-      border-bottom: none;
-    }
-    .pelanggan-suggest-item:hover,
-    .pelanggan-suggest-item:active {
-      background: #eff6ff;
-      color: var(--blue-dark);
-    }
-    .pelanggan-suggest-name {
-      flex: 1;
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .profit-input {
-      height: 28px !important;
-      font-size: calc(0.84rem * var(--ui-scale)) !important;
-      font-weight: 900;
-      text-align: center;
-      padding: 0 4px !important;
-      color: var(--green) !important;
-      background: #f0fdf4 !important;
-      border-color: #86efac !important;
-    }
-
-    #trxForm, #rekapForm {
-      display: flex;
-      flex-direction: column;
-    }
-    .submit-action-row {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 34px;
-    }
-    .btn-submit {
-      width: fit-content;
-      min-width: 170px;
-      max-width: calc(100% - 82px);
-      height: 34px;
-      padding: 0 18px;
-      background: linear-gradient(135deg, var(--blue), var(--red));
-      color: #fff;
-      border: none;
-      border-radius: 7px;
-      font-size: calc(0.84rem * var(--ui-scale));
-      font-weight: 900;
-      letter-spacing: 0.3px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-submit:disabled { opacity: 0.6; }
-    .btn-reset-state {
-      position: absolute;
-      right: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 34px;
-      height: 34px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 7px;
-      background: #f8fafc;
-      color: var(--blue-dark);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-      flex-shrink: 0;
-    }
-    .btn-reset-state:active {
-      background: #eff6ff;
-      border-color: var(--blue);
-    }
-
-    /* Filter Bar Riwayat TRX: Pencarian (lebih panjang) | Tanggal | All App | All Trx */
-    .filter-row-1 {
-      display: grid;
-      grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.95fr) minmax(0, 0.92fr) minmax(0, 0.92fr);
-      gap: 4px;
-      margin-bottom: 8px;
-      width: 100%;
-    }
-    .search-filter-wrap {
-      position: relative;
-      width: 100%;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-    }
-    .search-filter-wrap input[type="text"] {
-      width: 100%;
-      min-width: 0;
-      height: 28px;
-      font-size: calc(0.76rem * var(--ui-scale));
-      font-weight: 800;
-      line-height: 1.2;
-      padding: 0 6px;
-      text-align: center;
-    }
-    .search-filter-wrap.has-value input[type="text"] {
-      padding-right: 19px;
-      text-align: left;
-    }
-    .search-filter-wrap input[type="text"]::placeholder {
-      color: #64748b;
-      font-weight: 800;
-      text-align: center;
-    }
-    .search-filter-wrap .btn-clear-filter {
-      right: 2px;
-      width: 15px;
-      height: 15px;
-      font-size: 0.65rem;
-    }
-    .search-filter-wrap.has-value .btn-clear-filter {
-      display: flex;
-    }
-    .date-filter-wrap,
-    .app-filter-wrap {
-      position: relative;
-      width: 100%;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-    }
-    .filter-row-1 .date-trigger-btn {
-      width: 100%;
-      min-width: 0;
-      height: 28px;
-      font-size: calc(0.76rem * var(--ui-scale));
-      font-weight: 800;
-      line-height: 1.2;
-      padding: 0 5px;
-      letter-spacing: -0.2px;
-    }
-    .date-filter-wrap.has-value .date-trigger-btn {
-      padding-right: 21px;
-    }
-    .filter-row-1 select {
-      width: 100%;
-      min-width: 0;
-      height: 28px;
-      font-size: calc(0.76rem * var(--ui-scale));
-      font-weight: 800;
-      line-height: 1.2;
-      padding-left: 5px;
-      padding-right: 15px;
-      background-position: right 4px center;
-      background-size: 10px;
-    }
-    .app-filter-wrap.has-value select {
-      padding-right: 21px;
-      background-image: none;
-    }
-    .btn-clear-filter {
-      display: none;
-      position: absolute;
-      right: 3px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 16px;
-      height: 16px;
-      border: none;
-      border-radius: 50%;
-      background: #fee2e2;
-      color: var(--red);
-      font-size: 0.68rem;
-      font-weight: 900;
-      line-height: 1;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-      z-index: 2;
-    }
-    .date-filter-wrap.has-value .btn-clear-filter,
-    .app-filter-wrap.has-value .btn-clear-filter {
-      display: flex;
-    }
-
-    /* List Riwayat TRX */
-    .trx-list {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      width: 100%;
-      padding-right: 1px;
-    }
-    .trx-item {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      background: #fff;
-    }
-    .trx-left {
-      min-width: 0;
-      flex: 1;
-    }
-    .trx-top {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .badge {
-      font-size: calc(0.68rem * var(--ui-scale));
-      font-weight: 900;
-      padding: 1px 5px;
-      border-radius: 4px;
-      text-transform: uppercase;
-    }
-    .rekap-date-box {
-      min-width: 34px;
-      height: 28px;
-      padding: 0 7px;
-      border-radius: 6px;
-      background: #dbeafe;
-      color: var(--blue-dark);
-      font-size: calc(0.95rem * var(--ui-scale));
-      font-weight: 900;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .rekap-stacked-lines {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-    .rekap-stack-row {
-      font-size: calc(0.82rem * var(--ui-scale));
-      font-weight: 800;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .badge-transfer { background: #dbeafe; color: var(--blue-dark); }
-    .badge-tarik { background: #fee2e2; color: #991b1b; }
-    .trx-time {
-      font-size: calc(0.75rem * var(--ui-scale));
-      color: #475569;
-      font-weight: 800;
-    }
-    .trx-bottom {
-      margin-top: 3px;
-      font-size: calc(0.84rem * var(--ui-scale));
-      font-weight: 800;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .trx-app { font-weight: 800; }
-    .trx-nom { font-weight: 800; }
-
-    .trx-right {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-    .trx-profit {
-      font-weight: 900;
-      font-size: calc(0.86rem * var(--ui-scale));
-      color: var(--green);
-      white-space: nowrap;
-    }
-    .trx-profit.loss {
-      color: var(--red);
-    }
-    .btn-del {
-      background: #fee2e2;
-      color: var(--red);
-      border: none;
-      padding: 4px 7px;
-      border-radius: 5px;
-      font-size: calc(0.72rem * var(--ui-scale));
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-edit-rekap {
-      background: #dbeafe;
-      color: var(--blue-dark);
-      border: none;
-      padding: 4px 7px;
-      border-radius: 5px;
-      font-size: calc(0.72rem * var(--ui-scale));
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-edit-rekap.editing {
-      background: #fef3c7;
-      color: #92400e;
-    }
-    .card.rekap-locked {
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-    }
-    .input-laba-nom.locked-field {
-      opacity: 0.65;
-      cursor: not-allowed !important;
-      background: #e2e8f0 !important;
-      border-color: #cbd5e1 !important;
-      color: #64748b !important;
-    }
-    .btn-submit.locked-btn {
-      background: #94a3b8 !important;
-      color: #ffffff !important;
-      cursor: not-allowed;
-      opacity: 0.9;
-    }
-    .btn-submit.edit-mode-btn {
-      background: linear-gradient(135deg, #d97706, #b45309) !important;
-    }
-    .btn-reset-state:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .rekap-lock-banner {
-      display: none;
-      margin-bottom: 6px;
-      padding: 5px 8px;
-      border-radius: 6px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: var(--blue-dark);
-      font-size: calc(0.73rem * var(--ui-scale));
-      text-align: center;
-    }
-    .rekap-lock-banner.visible {
-      display: block;
-    }
-    .rekap-lock-banner.edit-mode {
-      background: #fffbeb;
-      border-color: #fcd34d;
-      color: #92400e;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      text-align: left;
-    }
-    .rekap-edit-date-btn {
-      height: 22px;
-      padding: 0 7px;
-      border-radius: 5px;
-      border: 1.5px solid #d97706;
-      background: #ffffff;
-      color: #92400e;
-      font-size: 0.72rem;
-      font-weight: 900;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    /* ==================== STYLING KHUSUS MENU LABA (REKAP_LABA) ==================== */
-    .summary-3-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 5px;
-      margin-bottom: 6px;
-      flex-shrink: 0;
-    }
-    .sum-box {
-      background: var(--card);
-      border-radius: 9px;
-      padding: 6px 5px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-      text-align: center;
-      border: 1.5px solid transparent;
-      min-width: 0;
-      cursor: default;
-    }
-    .sum-label {
-      font-size: calc(0.68rem * var(--ui-scale));
-      color: #475569;
-      text-transform: uppercase;
-      margin-bottom: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .sum-val {
-      font-size: calc(0.84rem * var(--ui-scale));
-      font-weight: 900;
-      color: var(--green);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .sum-val.loss {
-      color: var(--red);
-    }
-    .laba-3-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 5px;
-      margin-bottom: 7px;
-      width: 100%;
-    }
-    .laba-3-grid > div {
-      min-width: 0;
-      width: 100%;
-    }
-    .input-laba-nom {
-      height: 36px !important;
-      font-size: calc(1.02rem * var(--ui-scale)) !important;
-      font-weight: 900 !important;
-      text-align: center;
-      padding: 0 6px !important;
-    }
-    .input-laba-nom.tabungan-inp {
-      border-color: #fcd34d !important;
-      background: #fffbeb !important;
-      color: #92400e !important;
-    }
-    .input-laba-nom.saldo-inp {
-      border-color: #93c5fd !important;
-      background: #eff6ff !important;
-      color: var(--blue-dark) !important;
-    }
-
-    .laba-calc-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #f0fdf4;
-      border: 1.5px solid #86efac;
-      border-radius: 8px;
-      padding: 8px 11px;
-      margin-bottom: 7px;
-      flex-wrap: wrap;
-    }
-    .laba-calc-bar.loss {
-      background: #fef2f2;
-      border-color: #fca5a5;
-    }
-    .laba-calc-item {
-      font-size: calc(0.86rem * var(--ui-scale));
-      font-weight: 900;
-      color: #334155;
-      white-space: nowrap;
-    }
-    .laba-calc-untung {
-      font-size: calc(0.86rem * var(--ui-scale));
-      font-weight: 900;
-      color: #334155;
-      white-space: nowrap;
-    }
-    .laba-calc-bar.loss .laba-calc-untung {
-      color: #334155;
-    }
-
-    /* Kalender Langsung Klik */
-    .cal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      z-index: 1100;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-    .cal-box {
-      background: #ffffff;
-      width: 100%;
-      max-width: 296px;
-      border-radius: 12px;
-      padding: 11px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-      border: 1.5px solid var(--border);
-    }
-    .cal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .cal-title {
-      font-size: 0.88rem;
-      font-weight: 900;
-      color: var(--blue-dark);
-      text-align: center;
-      flex: 1;
-    }
-    .cal-nav-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      border: 1.5px solid #cbd5e1;
-      background: #f8fafc;
-      color: var(--text);
-      font-size: 0.86rem;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .cal-weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 3px;
-      margin-bottom: 4px;
-      text-align: center;
-    }
-    .cal-weekday {
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: #64748b;
-      padding: 2px 0;
-    }
-    .cal-days {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 3px;
-    }
-    .cal-day-btn {
-      height: 32px;
-      border: 1px solid transparent;
-      border-radius: 6px;
-      background: #f8fafc;
-      color: var(--text);
-      font-size: 0.8rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .cal-day-btn:hover {
-      background: #eff6ff;
-      border-color: #93c5fd;
-    }
-    .cal-day-btn.empty {
-      background: transparent;
-      cursor: default;
-      pointer-events: none;
-    }
-    .cal-day-btn.today {
-      border-color: var(--blue);
-      color: var(--blue);
-    }
-    .cal-day-btn.selected {
-      background: linear-gradient(135deg, var(--blue-dark), var(--blue));
-      color: #ffffff;
-      border-color: var(--blue-dark);
-    }
-    .cal-footer {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .cal-today-btn, .cal-close-btn {
-      flex: 1;
-      height: 30px;
-      border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 900;
-      cursor: pointer;
-      border: none;
-    }
-    .cal-today-btn {
-      background: #eff6ff;
-      color: var(--blue-dark);
-      border: 1px solid #bfdbfe;
-    }
-    .cal-close-btn {
-      background: #f1f5f9;
-      color: #334155;
-      border: 1px solid #cbd5e1;
-    }
-
-    /* Modal Edit Poin Sementara ke Spreadsheet */
-    .poin-modal-box {
-      background: #fff;
-      width: 100%;
-      max-width: 310px;
-      border-radius: 12px;
-      padding: 14px 13px;
-      text-align: center;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
-      border: 1.5px solid var(--border);
-    }
-    .poin-modal-title {
-      font-size: 0.92rem;
-      font-weight: 900;
-      color: var(--blue-dark);
-      margin-bottom: 4px;
-    }
-    .poin-modal-input {
-      width: 100%;
-      height: 44px;
-      border: 2px solid var(--blue);
-      border-radius: 8px;
-      font-size: 1.25rem;
-      font-weight: 900;
-      text-align: center;
-      padding: 0 10px;
-      color: var(--text);
-      background: #f8fafc;
-    }
-    .poin-modal-input.text-mode {
-      font-size: 1rem;
-    }
-    .btn-confirm.save-poin {
-      background: linear-gradient(135deg, var(--blue-dark), var(--blue));
-      color: #fff;
-    }
-    .dompet-modal-box {
-      background: #fff;
-      width: 100%;
-      max-width: 332px;
-      border-radius: 12px;
-      padding: 13px 12px;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
-      border: 1.5px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      max-height: 86dvh;
-    }
-    .dompet-modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border);
-    }
-    .dompet-modal-title {
-      font-size: 0.9rem;
-      font-weight: 900;
-      color: var(--blue-dark);
-    }
-    .dompet-total-pill {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: var(--blue-dark);
-      font-size: 0.78rem;
-      font-weight: 900;
-      padding: 3px 8px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-    .dompet-rows-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding-right: 2px;
-      margin-bottom: 8px;
-    }
-    .dompet-row-item {
-      display: grid;
-      grid-template-columns: minmax(0, 70px) minmax(0, 1fr) 28px 26px;
-      gap: 4px;
-      align-items: center;
-    }
-    .btn-check-dompet {
-      width: 28px;
-      height: 34px;
-      border-radius: 7px;
-      border: 1.5px solid #cbd5e1;
-      background: #f8fafc;
-      color: #64748b;
-      font-size: 0.92rem;
-      font-weight: 900;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      line-height: 1;
-    }
-    .btn-check-dompet.checked {
-      background: #16a34a;
-      border-color: #15803d;
-      color: #ffffff;
-    }
-    .btn-check-dompet.saving {
-      opacity: 0.6;
-    }
-    .btn-del-dompet {
-      width: 26px;
-      height: 34px;
-      border-radius: 7px;
-      border: 1px solid #fecaca;
-      background: #fee2e2;
-      color: var(--red);
-      font-size: 0.88rem;
-      font-weight: 900;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      line-height: 1;
-    }
-    .btn-del-dompet:active {
-      background: var(--red);
-      color: #fff;
-    }
-    .dompet-name-badge {
-      height: 34px;
-      border-radius: 7px;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      color: var(--text);
-      font-size: 0.76rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 6px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .dompet-nom-input {
-      height: 34px !important;
-      font-size: 0.96rem !important;
-      font-weight: 900 !important;
-      text-align: right;
-      padding: 0 8px !important;
-      border-color: #93c5fd !important;
-      background: #f8fafc !important;
-    }
-    .dompet-add-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 4px;
-    }
-    .dompet-add-input {
-      height: 32px !important;
-      font-size: 0.8rem !important;
-      text-transform: uppercase;
-      padding: 0 8px !important;
-    }
-    .btn-add-dompet {
-      height: 32px;
-      padding: 0 10px;
-      border-radius: 7px;
-      border: 1.5px solid var(--blue);
-      background: #eff6ff;
-      color: var(--blue-dark);
-      font-size: 0.75rem;
-      font-weight: 900;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-add-dompet:active {
-      background: var(--blue);
-      color: #fff;
-    }
-    input[readonly].poin-trigger {
-      cursor: pointer;
-    }
-
-    /* Modal */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15,23,42,0.6);
-      z-index: 999;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-    .modal-box {
-      background: #fff;
-      width: 100%;
-      max-width: 280px;
-      border-radius: 10px;
-      padding: 14px;
-      text-align: center;
-    }
-    .modal-box h3 { font-size: 0.92rem; margin-bottom: 6px; }
-    .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
-    .btn-cancel, .btn-confirm {
-      flex: 1;
-      height: 36px;
-      border-radius: 6px;
-      font-weight: 800;
-      font-size: 0.82rem;
-      cursor: pointer;
-      border: none;
-    }
-    .btn-cancel { background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; }
-    .btn-confirm.danger { background: var(--red); color: #fff; }
-    .empty-state { text-align: center; padding: 14px; color: #475569; font-size: 0.82rem; font-weight: 400 !important; }
-
-    /* ==================== ADAPTASI LAYAR BERDASARKAN MODEL PERANGKAT ==================== */
-    html.device-phone-compact .container {
-      padding: 5px 6px 3px 6px;
-    }
-    html.device-phone-compact .card {
-      padding: 7px 7px;
-      margin-bottom: 5px;
-    }
-    html.device-phone-compact .input-currency {
-      height: 40px !important;
-    }
-    html.device-phone-compact .btn-submit {
-      min-width: 142px;
-      padding: 0 12px;
-    }
-
-    html.device-phone-large .container {
-      padding: 7px 10px 5px 10px;
-    }
-    html.device-phone-large .input-currency {
-      height: 48px !important;
-    }
-    html.device-phone-large .input-laba-nom {
-      height: 40px !important;
-    }
-    html.device-phone-large .nav-tab-btn {
-      height: 34px;
-    }
-
-    html.device-tablet .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 10px 14px 8px 14px;
-    }
-    html.device-tablet .nav-tabs {
-      max-width: 720px;
-      margin: 0 auto;
-      gap: 10px;
-      padding: 2px 14px calc(2px + env(safe-area-inset-bottom, 0px)) 14px;
-    }
-    html.device-tablet .nav-tab-btn {
-      height: 38px;
-    }
-    html.device-tablet .profit-banner {
-      padding: 9px 26px;
-      margin-bottom: 8px;
-    }
-    html.device-tablet .card {
-      padding: 11px 14px;
-      margin-bottom: 8px;
-    }
-    html.device-tablet select,
-    html.device-tablet input[type="text"],
-    html.device-tablet .date-trigger-btn,
-    html.device-tablet .radio-label {
-      height: 34px;
-    }
-    html.device-tablet .input-currency {
-      height: 52px !important;
-    }
-    html.device-tablet .input-laba-nom {
-      height: 44px !important;
-    }
-    html.device-tablet .btn-submit {
-      height: 40px;
-      min-width: 210px;
-    }
-
-    html.device-desktop .header {
-      padding: 8px 16px;
-    }
-    html.device-desktop .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 10px 16px 8px 16px;
-    }
-    html.device-desktop .nav-tabs {
-      max-width: 960px;
-      margin: 0 auto;
-      gap: 10px;
-      padding: 2px 16px calc(2px + env(safe-area-inset-bottom, 0px)) 16px;
-    }
-    html.device-desktop .nav-tab-btn {
-      height: 36px;
-    }
-    html.device-desktop .profit-banner {
-      padding: 8px 24px;
-      margin-bottom: 8px;
-    }
-    html.device-desktop .card {
-      padding: 10px 14px;
-      margin-bottom: 8px;
-    }
-    html.device-desktop select,
-    html.device-desktop input[type="text"],
-    html.device-desktop .date-trigger-btn,
-    html.device-desktop .radio-label {
-      height: 32px;
-    }
-    html.device-desktop .input-currency {
-      height: 48px !important;
-    }
-    html.device-desktop .input-laba-nom {
-      height: 42px !important;
-    }
-    html.device-desktop .btn-submit {
-      height: 38px;
-      min-width: 200px;
-    }
-    html.device-desktop .trx-item {
-      padding: 8px 12px;
-    }
+    :root{--blue:#1d4ed8;--blue-dark:#1e3a8a;--red:#dc2626;--bg:#f1f5f9;--card:#fff;--text:#0f172a;--green:#16a34a;--border:#e2e8f0;--ui-scale:1}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-weight:800;-webkit-tap-highlight-color:transparent}
+    html,body{width:100%;height:100dvh;overflow:hidden;-webkit-text-size-adjust:100%}
+    body{background:var(--bg);color:var(--text);font-size:calc(14px * var(--ui-scale));display:flex;flex-direction:column}
+    .profit-value,.input-currency,.header h1,.btn-submit{font-weight:900!important}
+    .header{width:100%;flex-shrink:0;background:linear-gradient(135deg,var(--blue-dark) 0%,var(--blue) 55%,var(--red) 100%);color:#fff;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+    .header h1{font-size:calc(.94rem * var(--ui-scale));letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .live-clock{font-size:.72rem;background:rgba(255,255,255,.22);padding:3px 7px;border-radius:5px;white-space:nowrap;flex-shrink:0}
+    .nav-tabs{width:100%;flex-shrink:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px 8px calc(2px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--border)}
+    .nav-tab-btn{height:31px;border:1.5px solid #cbd5e1;border-radius:8px;background:#fff;color:#475569;font-size:calc(.78rem * var(--ui-scale));font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .nav-tab-btn.active{background:linear-gradient(135deg,var(--blue-dark),var(--blue));color:#fff;border-color:var(--blue-dark)}
+    .container{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 8px 2px;overflow:hidden}
+    .tab-pane{width:100%;flex:1;min-height:0;display:none;flex-direction:column;overflow:hidden}
+    .tab-pane.active{display:flex}
+    .profit-banner{width:fit-content;max-width:100%;align-self:center;flex-shrink:0;background:var(--card);padding:7px 18px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:6px;display:inline-flex;justify-content:center;align-items:center}
+    .profit-value{font-size:calc(1.48rem * var(--ui-scale));color:var(--green);letter-spacing:-.3px;white-space:nowrap}
+    .profit-value.loss,.trx-profit.loss,.sum-val.loss{color:var(--red)}
+    .card{width:100%;flex-shrink:0;background:var(--card);border-radius:10px;padding:8px 9px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:6px}
+    .card-history{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0;overflow:hidden}
+    .card-title{font-size:calc(.88rem * var(--ui-scale));font-weight:900;color:var(--blue-dark);margin-bottom:7px;padding-bottom:5px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+    .form-row-3{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.15fr) minmax(0,.95fr);gap:5px;margin-bottom:8px;width:100%}
+    .form-row-3>div,.laba-3-grid>div{min-width:0;width:100%}
+    .form-row-1{margin-bottom:8px;width:100%}
+    .form-label-center{display:block;width:100%;text-align:center;font-size:calc(.73rem * var(--ui-scale));margin-bottom:3px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    select,input[type="text"],.date-trigger-btn{display:block;width:100%;min-width:0;height:28px;padding:0 6px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:calc(.82rem * var(--ui-scale));line-height:1.2;background:#fff;color:var(--text);-webkit-appearance:none;appearance:none}
+    .date-trigger-btn{display:flex;align-items:center;justify-content:center;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    select{padding-right:17px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 4px center;background-size:11px}
+    #aplikasiSelect{text-align:center;text-align-last:center;padding:0 16px 0 14px}
+    select:focus,input:focus,.date-trigger-btn:focus{outline:none;border-color:var(--blue)}
+    .radio-group{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%}
+    .radio-option input{display:none}
+    .radio-label{display:flex;align-items:center;justify-content:center;width:100%;height:28px;padding:0 2px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:calc(.74rem * var(--ui-scale));cursor:pointer;background:#f8fafc;color:#475569;white-space:nowrap}
+    .radio-option input:checked+.radio-label.transfer{background:#eff6ff;border-color:var(--blue);color:var(--blue)}
+    .radio-option input:checked+.radio-label.tarik{background:#fef2f2;border-color:var(--red);color:var(--red)}
+    .input-currency{height:44px!important;font-size:calc(1.38rem * var(--ui-scale))!important;text-align:center;letter-spacing:.4px;padding:0 10px!important}
+    .pelanggan-wrap{position:relative;width:100%}
+    .input-pelanggan{height:32px!important;font-size:calc(.86rem * var(--ui-scale))!important;text-align:center;padding:0 8px!important}
+    .input-pelanggan::placeholder{font-weight:700;color:#94a3b8}
+    .pelanggan-suggest-list{display:none;position:absolute;top:calc(100% + 1px);left:0;width:45%;min-width:130px;max-height:120px;background:#fff;border:1.5px solid var(--blue);border-radius:6px;box-shadow:0 4px 12px rgba(15,23,42,.14);overflow-y:auto;z-index:250}
+    .pelanggan-suggest-list.open{display:block}
+    .pelanggan-suggest-item{height:24px;padding:0 8px;font-size:calc(.78rem * var(--ui-scale));border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;align-items:center}
+    .pelanggan-suggest-item:last-child{border-bottom:none}
+    .pelanggan-suggest-item:active{background:#eff6ff;color:var(--blue-dark)}
+    .pelanggan-suggest-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .profit-input{height:28px!important;font-size:calc(.84rem * var(--ui-scale))!important;font-weight:900;text-align:center;padding:0 4px!important;color:var(--green)!important;background:#f0fdf4!important;border-color:#86efac!important}
+    #trxForm,#rekapForm{display:flex;flex-direction:column}
+    .submit-action-row{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:34px}
+    .btn-submit{width:fit-content;min-width:170px;max-width:calc(100% - 82px);height:34px;padding:0 18px;background:linear-gradient(135deg,var(--blue),var(--red));color:#fff;border:none;border-radius:7px;font-size:calc(.84rem * var(--ui-scale));letter-spacing:.3px;cursor:pointer;white-space:nowrap}
+    .btn-submit:disabled{opacity:.6}
+    .btn-reset-state{position:absolute;right:0;top:50%;transform:translateY(-50%);width:34px;height:34px;border:1.5px solid #cbd5e1;border-radius:7px;background:#f8fafc;color:var(--blue-dark);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+    .btn-reset-state:disabled{opacity:.45;cursor:not-allowed}
+    .filter-row-1{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.95fr) minmax(0,.92fr) minmax(0,.92fr);gap:4px;margin-bottom:8px;width:100%}
+    .search-filter-wrap,.date-filter-wrap,.app-filter-wrap{position:relative;width:100%;min-width:0;display:flex;align-items:center}
+    .search-filter-wrap input[type="text"],.filter-row-1 .date-trigger-btn,.filter-row-1 select{height:28px;font-size:calc(.76rem * var(--ui-scale))}
+    .search-filter-wrap input[type="text"]{text-align:center}
+    .search-filter-wrap.has-value input[type="text"]{padding-right:19px;text-align:left}
+    .search-filter-wrap input[type="text"]::placeholder{color:#64748b;text-align:center}
+    .date-filter-wrap.has-value .date-trigger-btn,.app-filter-wrap.has-value select{padding-right:21px}
+    .app-filter-wrap.has-value select{background-image:none}
+    .btn-clear-filter{display:none;position:absolute;right:3px;top:50%;transform:translateY(-50%);width:16px;height:16px;border:none;border-radius:50%;background:#fee2e2;color:var(--red);font-size:.68rem;font-weight:900;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+    .search-filter-wrap.has-value .btn-clear-filter,.date-filter-wrap.has-value .btn-clear-filter,.app-filter-wrap.has-value .btn-clear-filter{display:flex}
+    .trx-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:5px;width:100%;contain:content}
+    .trx-item{width:100%;border:1px solid var(--border);border-radius:7px;padding:7px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px;background:#fff}
+    .trx-left{min-width:0;flex:1}
+    .trx-top{display:flex;align-items:center;gap:5px}
+    .badge{font-size:calc(.68rem * var(--ui-scale));font-weight:900;padding:1px 5px;border-radius:4px;text-transform:uppercase}
+    .badge-transfer{background:#dbeafe;color:var(--blue-dark)}
+    .badge-tarik{background:#fee2e2;color:#991b1b}
+    .rekap-date-box{min-width:34px;height:28px;padding:0 7px;border-radius:6px;background:#dbeafe;color:var(--blue-dark);font-size:calc(.95rem * var(--ui-scale));font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+    .rekap-stacked-lines{display:flex;flex-direction:column;gap:2px;min-width:0}
+    .rekap-stack-row{font-size:calc(.82rem * var(--ui-scale));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .trx-time{font-size:calc(.75rem * var(--ui-scale));color:#475569}
+    .trx-bottom{margin-top:3px;font-size:calc(.84rem * var(--ui-scale));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .trx-right{display:flex;align-items:center;gap:5px;flex-shrink:0}
+    .trx-profit{font-weight:900;font-size:calc(.86rem * var(--ui-scale));color:var(--green);white-space:nowrap}
+    .btn-del,.btn-edit-rekap{border:none;padding:4px 7px;border-radius:5px;font-size:calc(.72rem * var(--ui-scale));cursor:pointer}
+    .btn-del{background:#fee2e2;color:var(--red)}
+    .btn-edit-rekap{background:#dbeafe;color:var(--blue-dark)}
+    .btn-edit-rekap.editing{background:#fef3c7;color:#92400e}
+    .card.rekap-locked{background:#f8fafc;border:1.5px solid #cbd5e1}
+    .input-laba-nom.locked-field{opacity:.65;cursor:not-allowed!important;background:#e2e8f0!important;border-color:#cbd5e1!important;color:#64748b!important}
+    .btn-submit.locked-btn{background:#94a3b8!important;cursor:not-allowed;opacity:.9}
+    .btn-submit.edit-mode-btn{background:linear-gradient(135deg,#d97706,#b45309)!important}
+    .rekap-lock-banner{display:none;margin-bottom:6px;padding:5px 8px;border-radius:6px;background:#eff6ff;border:1px solid #bfdbfe;color:var(--blue-dark);font-size:calc(.73rem * var(--ui-scale));text-align:center}
+    .rekap-lock-banner.visible{display:block}
+    .rekap-lock-banner.edit-mode{background:#fffbeb;border-color:#fcd34d;color:#92400e;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left}
+    .rekap-edit-date-btn{height:22px;padding:0 7px;border-radius:5px;border:1.5px solid #d97706;background:#fff;color:#92400e;font-size:.72rem;font-weight:900;cursor:pointer;white-space:nowrap}
+    .summary-3-grid,.laba-3-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:6px;width:100%}
+    .sum-box{background:var(--card);border-radius:9px;padding:6px 5px;box-shadow:0 1px 4px rgba(0,0,0,.06);text-align:center;min-width:0}
+    .sum-label{font-size:calc(.68rem * var(--ui-scale));color:#475569;text-transform:uppercase;margin-bottom:2px}
+    .sum-val{font-size:calc(.84rem * var(--ui-scale));font-weight:900;color:var(--green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .input-laba-nom{height:36px!important;font-size:calc(1.02rem * var(--ui-scale))!important;font-weight:900!important;text-align:center;padding:0 6px!important}
+    .input-laba-nom.tabungan-inp{border-color:#fcd34d!important;background:#fffbeb!important;color:#92400e!important}
+    .input-laba-nom.saldo-inp{border-color:#93c5fd!important;background:#eff6ff!important;color:var(--blue-dark)!important}
+    .laba-calc-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:8px 11px;margin-bottom:7px;flex-wrap:wrap}
+    .laba-calc-bar.loss{background:#fef2f2;border-color:#fca5a5}
+    .laba-calc-item,.laba-calc-untung{font-size:calc(.86rem * var(--ui-scale));font-weight:900;color:#334155;white-space:nowrap}
+    .cal-overlay,.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:1000;align-items:center;justify-content:center;padding:14px}
+    .cal-box,.poin-modal-box,.dompet-modal-box,.modal-box{background:#fff;width:100%;border-radius:12px;padding:13px;box-shadow:0 8px 24px rgba(0,0,0,.22);border:1.5px solid var(--border)}
+    .cal-box{max-width:296px;padding:11px}
+    .cal-header,.dompet-modal-header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+    .cal-title,.poin-modal-title,.dompet-modal-title{font-size:.9rem;font-weight:900;color:var(--blue-dark)}
+    .cal-nav-btn{width:28px;height:28px;border-radius:6px;border:1.5px solid #cbd5e1;background:#f8fafc;font-weight:900;cursor:pointer}
+    .cal-weekdays,.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+    .cal-weekday{font-size:.68rem;color:#64748b;padding:2px 0}
+    .cal-day-btn{height:32px;border:1px solid transparent;border-radius:6px;background:#f8fafc;font-size:.8rem;cursor:pointer}
+    .cal-day-btn.empty{background:transparent;pointer-events:none}
+    .cal-day-btn.today{border-color:var(--blue);color:var(--blue)}
+    .cal-day-btn.selected{background:linear-gradient(135deg,var(--blue-dark),var(--blue));color:#fff}
+    .cal-footer,.modal-actions{display:flex;gap:8px;margin-top:10px}
+    .cal-today-btn,.cal-close-btn,.btn-cancel,.btn-confirm{flex:1;height:34px;border-radius:6px;font-size:.8rem;font-weight:900;cursor:pointer;border:none}
+    .cal-today-btn{background:#eff6ff;color:var(--blue-dark);border:1px solid #bfdbfe}
+    .cal-close-btn,.btn-cancel{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
+    .poin-modal-box{max-width:310px;text-align:center}
+    .poin-modal-input{width:100%;height:44px!important;border:2px solid var(--blue)!important;border-radius:8px;font-size:1.25rem!important;font-weight:900;text-align:center;background:#f8fafc!important;margin-top:6px}
+    .btn-confirm.save-poin{background:linear-gradient(135deg,var(--blue-dark),var(--blue));color:#fff}
+    .btn-confirm.danger{background:var(--red);color:#fff}
+    .dompet-modal-box{max-width:332px;display:flex;flex-direction:column;max-height:86dvh}
+    .dompet-modal-header{padding-bottom:6px;border-bottom:1px solid var(--border)}
+    .dompet-total-pill{background:#eff6ff;border:1px solid #bfdbfe;color:var(--blue-dark);font-size:.78rem;font-weight:900;padding:3px 8px;border-radius:6px}
+    .dompet-rows-list{display:flex;flex-direction:column;gap:6px;overflow-y:auto;margin-bottom:8px}
+    .dompet-row-item{display:grid;grid-template-columns:minmax(0,70px) minmax(0,1fr) 28px 26px;gap:4px;align-items:center}
+    .dompet-name-badge{height:34px;border-radius:7px;background:#f1f5f9;border:1px solid #cbd5e1;font-size:.76rem;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 6px;overflow:hidden;text-overflow:ellipsis}
+    .dompet-nom-input{height:34px!important;font-size:.96rem!important;font-weight:900!important;text-align:right;padding:0 8px!important;border-color:#93c5fd!important;background:#f8fafc!important}
+    .btn-check-dompet,.btn-del-dompet{height:34px;border-radius:7px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+    .btn-check-dompet{width:28px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#64748b}
+    .btn-check-dompet.checked{background:#16a34a;border-color:#15803d;color:#fff}
+    .btn-del-dompet{width:26px;border:1px solid #fecaca;background:#fee2e2;color:var(--red)}
+    .dompet-add-row{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:4px}
+    .dompet-add-input{height:32px!important;font-size:.8rem!important;text-transform:uppercase}
+    .btn-add-dompet{height:32px;padding:0 10px;border-radius:7px;border:1.5px solid var(--blue);background:#eff6ff;color:var(--blue-dark);font-size:.75rem;font-weight:900;cursor:pointer}
+    .modal-box{max-width:280px;text-align:center}
+    .empty-state{text-align:center;padding:14px;color:#475569;font-size:.82rem;font-weight:500}
+    input[readonly].poin-trigger{cursor:pointer}
+    @media(min-width:768px){.container,.nav-tabs{max-width:760px;margin:0 auto}}
   </style>
 </head>
 <body>
-
   <div class="header">
     <h1>BUKU TRANSAKSI • ULE CELL</h1>
-    <div class="header-meta">
-      <span class="live-clock" id="liveClock">--/--/---- --:--</span>
-    </div>
+    <span class="live-clock" id="liveClock">--/--/---- --:--</span>
   </div>
 
   <div class="container">
-    <!-- ==================== HALAMAN 1: TRANSAKSI (TRX) ==================== -->
+    <!-- TAB 1: TRX -->
     <div class="tab-pane active" id="paneTrx">
-      <div class="profit-banner">
-        <div class="profit-value" id="totalUntungHariIni">Rp 0</div>
-      </div>
+      <div class="profit-banner"><div class="profit-value" id="totalUntungHariIni">Rp 0</div></div>
 
       <div class="card">
         <form id="trxForm" onsubmit="submitTransaksi(event)">
           <div class="form-row-3">
             <div>
               <label for="aplikasiSelect" class="form-label-center">Aplikasi</label>
-              <select id="aplikasiSelect" required onchange="perbaruiKeuntungan(); simpanDraftTrx()"><option value="">Memuat...</option></select>
+              <select id="aplikasiSelect" required onchange="perbaruiKeuntungan();simpanDraftOtomatis()"><option value="">Memuat...</option></select>
             </div>
             <div>
               <label class="form-label-center">Jenis Transaksi</label>
               <div class="radio-group">
                 <div class="radio-option">
-                  <input type="radio" id="jenisTarik" name="jenisTrx" value="Tarik" checked onchange="perbaruiKeuntungan(); simpanDraftTrx()">
+                  <input type="radio" id="jenisTarik" name="jenisTrx" value="Tarik" checked onchange="perbaruiKeuntungan();simpanDraftOtomatis()">
                   <label for="jenisTarik" class="radio-label tarik">Tarik</label>
                 </div>
                 <div class="radio-option">
-                  <input type="radio" id="jenisTransfer" name="jenisTrx" value="Transfer" onchange="perbaruiKeuntungan(); simpanDraftTrx()">
+                  <input type="radio" id="jenisTransfer" name="jenisTrx" value="Transfer" onchange="perbaruiKeuntungan();simpanDraftOtomatis()">
                   <label for="jenisTransfer" class="radio-label transfer">Transfer</label>
                 </div>
               </div>
             </div>
             <div>
               <label for="keuntunganInput" class="form-label-center">Biaya Jasa (Rp)</label>
-              <input type="text" id="keuntunganInput" class="profit-input" inputmode="numeric" value="0" oninput="formatInputRibuan(this); simpanDraftTrx()" onkeydown="tutupKeyboardEnter(event)">
+              <input type="text" id="keuntunganInput" class="profit-input" inputmode="numeric" value="0" oninput="formatInputRibuan(this);simpanDraftOtomatis()" onkeydown="tutupKeyboardEnter(event)">
             </div>
           </div>
 
-          <div class="form-row-1" style="margin-bottom:6px;">
-            <label for="nominalInput" class="form-label-center" style="font-size:0.8rem;">Nominal Transaksi (Rp)</label>
-            <input type="text" id="nominalInput" class="input-currency" inputmode="numeric" placeholder="0" autocomplete="off" required oninput="handleNominalInput(this)" onblur="simpanDraftTrx(true)" onkeydown="tutupKeyboardEnter(event)">
+          <div class="form-row-1" style="margin-bottom:6px">
+            <label for="nominalInput" class="form-label-center" style="font-size:.8rem">Nominal Transaksi (Rp)</label>
+            <input type="text" id="nominalInput" class="input-currency" inputmode="numeric" placeholder="0" autocomplete="off" required oninput="handleNominalInput(this)" onkeydown="tutupKeyboardEnter(event)">
           </div>
 
-          <div class="form-row-1" style="margin-bottom:8px;">
+          <div class="form-row-1" style="margin-bottom:8px">
             <label for="pelangganInput" class="form-label-center">Nasabah (Opsional)</label>
-            <div class="pelanggan-wrap" id="pelangganWrap">
+            <div class="pelanggan-wrap">
               <input type="text" id="pelangganInput" class="input-pelanggan" placeholder="Masukan Nama" autocomplete="off" onfocus="tampilkanSaranPelanggan()" oninput="handlePelangganInput()" onblur="handlePelangganBlur()" onkeydown="handlePelangganKeydown(event)">
               <div class="pelanggan-suggest-list" id="pelangganSuggestList"></div>
             </div>
@@ -1360,11 +194,8 @@
 
           <div class="submit-action-row">
             <button type="submit" class="btn-submit" id="btnSimpan">SIMPAN TRANSAKSI</button>
-            <button type="button" class="btn-reset-state" id="btnResetState" title="Reset Tampilan &amp; Filter" aria-label="Reset Tampilan &amp; Filter" onclick="resetSemuaKeBawaan()">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
-                <polyline points="3 3 3 8 8 8"></polyline>
-              </svg>
+            <button type="button" class="btn-reset-state" title="Reset Tampilan &amp; Filter" onclick="resetSemuaKeBawaan()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
             </button>
           </div>
         </form>
@@ -1373,24 +204,22 @@
       <div class="card card-history">
         <div class="card-title">
           <span id="riwayatTitleLabel">Riwayat Hari Ini</span>
-          <span id="jumlahTrxBadge" style="font-size:0.76rem; font-weight:800; color:#475569;">0 Trx</span>
+          <span id="jumlahTrxBadge" style="font-size:.76rem;color:#475569">0 Trx</span>
         </div>
 
         <div class="filter-row-1">
           <div class="search-filter-wrap" id="searchFilterWrap">
             <input type="text" id="searchTrxInput" placeholder="Pencarian" autocomplete="off" oninput="handleSearchInput()" onkeydown="tutupKeyboardEnter(event)">
-            <button type="button" class="btn-clear-filter" title="Hapus Pencarian" onclick="resetPencarian()">&times;</button>
+            <button type="button" class="btn-clear-filter" onclick="resetPencarian()">&times;</button>
           </div>
           <div class="date-filter-wrap" id="dateFilterWrap">
             <input type="hidden" id="filterTanggal" value="">
             <button type="button" class="date-trigger-btn" id="filterTanggalBtn" onclick="bukaKalenderPop('trx')">--/--/----</button>
-            <button type="button" class="btn-clear-filter" title="Reset ke Hari Ini" onclick="resetTanggalKeHariIni()">&times;</button>
+            <button type="button" class="btn-clear-filter" onclick="resetTanggalKeHariIni()">&times;</button>
           </div>
           <div class="app-filter-wrap" id="appFilterWrap">
-            <select id="filterAplikasi" onchange="handleFilterAplikasiChange()">
-              <option value="SEMUA">All App</option>
-            </select>
-            <button type="button" class="btn-clear-filter" title="Reset Filter Aplikasi" onclick="resetFilterAplikasi()">&times;</button>
+            <select id="filterAplikasi" onchange="handleFilterAplikasiChange()"><option value="SEMUA">All App</option></select>
+            <button type="button" class="btn-clear-filter" onclick="resetFilterAplikasi()">&times;</button>
           </div>
           <select id="filterJenis" onchange="renderTransaksi()">
             <option value="SEMUA">All Trx</option>
@@ -1399,27 +228,16 @@
           </select>
         </div>
 
-        <div id="trxListContainer" class="trx-list">
-          <div class="empty-state">Memuat data...</div>
-        </div>
+        <div id="trxListContainer" class="trx-list"><div class="empty-state">Memuat data...</div></div>
       </div>
     </div>
 
-    <!-- ==================== HALAMAN 2: REKAP LABA ==================== -->
+    <!-- TAB 2: LABA -->
     <div class="tab-pane" id="paneRekap">
       <div class="summary-3-grid">
-        <div class="sum-box" id="sumBoxSaldo">
-          <div class="sum-label">SALDO</div>
-          <div class="sum-val" id="sumSaldoTop">Rp 0</div>
-        </div>
-        <div class="sum-box" id="sumBoxBulanan">
-          <div class="sum-label">BULAN INI</div>
-          <div class="sum-val" id="sumUntungBulanan">Rp 0</div>
-        </div>
-        <div class="sum-box" id="sumBoxTahunan">
-          <div class="sum-label">TAHUN INI</div>
-          <div class="sum-val" id="sumUntungTahunan">Rp 0</div>
-        </div>
+        <div class="sum-box"><div class="sum-label">SALDO</div><div class="sum-val" id="sumSaldoTop">Rp 0</div></div>
+        <div class="sum-box"><div class="sum-label">BULAN INI</div><div class="sum-val" id="sumUntungBulanan">Rp 0</div></div>
+        <div class="sum-box"><div class="sum-label">TAHUN INI</div><div class="sum-val" id="sumUntungTahunan">Rp 0</div></div>
       </div>
 
       <div class="card" id="rekapFormCard">
@@ -1447,11 +265,8 @@
 
           <div class="submit-action-row">
             <button type="submit" class="btn-submit" id="btnSimpanRekap">SIMPAN</button>
-            <button type="button" class="btn-reset-state" id="btnResetRekap" title="Reset Input Laba" aria-label="Reset Input Laba" onclick="resetInputRekap()">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
-                <polyline points="3 3 3 8 8 8"></polyline>
-              </svg>
+            <button type="button" class="btn-reset-state" id="btnResetRekap" title="Reset Input Laba" onclick="resetInputRekap()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
             </button>
           </div>
         </form>
@@ -1460,23 +275,20 @@
       <div class="card card-history">
         <div class="card-title">
           <span id="rekapTitleLabel">Riwayat Laba</span>
-          <span id="jumlahRekapBadge" style="font-size:0.76rem; font-weight:800; color:#475569;">0 Hari</span>
+          <span id="jumlahRekapBadge" style="font-size:.76rem;color:#475569">0 Hari</span>
         </div>
-        <div id="rekapListContainer" class="trx-list">
-          <div class="empty-state">Belum ada data rekap laba</div>
-        </div>
+        <div id="rekapListContainer" class="trx-list"><div class="empty-state">Belum ada data rekap laba</div></div>
       </div>
     </div>
   </div>
 
-  <!-- Navigasi Tab Bawah -->
   <div class="nav-tabs">
     <button type="button" class="nav-tab-btn active" id="tabBtnTrx" onclick="switchMainTab('trx')">TRX</button>
     <button type="button" class="nav-tab-btn" id="tabBtnRekap" onclick="switchMainTab('rekap')">LABA</button>
   </div>
 
-  <!-- Kalender Pop-up Langsung Klik -->
-  <div class="cal-overlay" id="calOverlay" onclick="handleCalOverlayClick(event)">
+  <!-- Kalender -->
+  <div class="cal-overlay" id="calOverlay" onclick="if(event.target===this)tutupKalenderPop()">
     <div class="cal-box">
       <div class="cal-header">
         <button type="button" class="cal-nav-btn" onclick="geserBulanKalender(-1)">&lsaquo;</button>
@@ -1484,13 +296,7 @@
         <button type="button" class="cal-nav-btn" onclick="geserBulanKalender(1)">&rsaquo;</button>
       </div>
       <div class="cal-weekdays">
-        <div class="cal-weekday">Min</div>
-        <div class="cal-weekday">Sen</div>
-        <div class="cal-weekday">Sel</div>
-        <div class="cal-weekday">Rab</div>
-        <div class="cal-weekday">Kam</div>
-        <div class="cal-weekday">Jum</div>
-        <div class="cal-weekday">Sab</div>
+        <div class="cal-weekday">Min</div><div class="cal-weekday">Sen</div><div class="cal-weekday">Sel</div><div class="cal-weekday">Rab</div><div class="cal-weekday">Kam</div><div class="cal-weekday">Jum</div><div class="cal-weekday">Sab</div>
       </div>
       <div class="cal-days" id="calDaysGrid"></div>
       <div class="cal-footer">
@@ -1500,11 +306,11 @@
     </div>
   </div>
 
-  <!-- Modal Edit Poin Sementara ke Spreadsheet -->
+  <!-- Modal Edit Poin -->
   <div class="modal-overlay" id="modalEditPoin" onclick="if(event.target===this)tutupPopupPoin()">
     <div class="poin-modal-box">
       <div class="poin-modal-title" id="poinModalTitle">Edit Poin</div>
-      <input type="text" id="poinModalInput" class="poin-modal-input" inputmode="numeric" autocomplete="off" onkeydown="handlePoinModalKeydown(event)">
+      <input type="text" id="poinModalInput" class="poin-modal-input" inputmode="numeric" autocomplete="off" oninput="formatInputRibuan(this)" onkeydown="handlePoinModalKeydown(event)">
       <div class="modal-actions">
         <button type="button" class="btn-cancel" onclick="tutupPopupPoin()">Batal</button>
         <button type="button" class="btn-confirm save-poin" id="btnSimpanPoin" onclick="simpanPopupPoin()">Simpan</button>
@@ -1512,7 +318,7 @@
     </div>
   </div>
 
-  <!-- Modal Rincian Omzet Per Dompet -->
+  <!-- Modal Rincian Omzet -->
   <div class="modal-overlay" id="modalOmzetDompet" onclick="if(event.target===this)tutupModalDompet()">
     <div class="dompet-modal-box">
       <div class="dompet-modal-header">
@@ -1521,7 +327,7 @@
       </div>
       <div class="dompet-rows-list" id="dompetRowsList"></div>
       <div class="dompet-add-row">
-        <input type="text" id="newDompetNameInput" class="dompet-add-input" placeholder="+Dompet" maxlength="16" autocomplete="off" onkeydown="handleNewDompetKeydown(event)">
+        <input type="text" id="newDompetNameInput" class="dompet-add-input" placeholder="+Dompet" maxlength="16" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();tambahDompetBaru();}">
         <button type="button" class="btn-add-dompet" onclick="tambahDompetBaru()">+ Tambah</button>
       </div>
       <div class="modal-actions">
@@ -1531,11 +337,11 @@
     </div>
   </div>
 
-  <!-- Modal Konfirmasi Hapus -->
+  <!-- Modal Hapus -->
   <div class="modal-overlay" id="modalHapus">
     <div class="modal-box">
-      <h3 style="color:var(--red);" id="modalHapusTitle">Yakin menghapus transaksi ini ?</h3>
-      <div id="detailHapusInfo" style="margin-top:6px; font-size:0.78rem; color:#334155; background:#f8fafc; border:1px solid var(--border); border-radius:6px; padding:6px 8px;"></div>
+      <h3 style="color:var(--red);font-size:.92rem" id="modalHapusTitle">Yakin menghapus transaksi ini ?</h3>
+      <div id="detailHapusInfo" style="margin-top:6px;font-size:.78rem;color:#334155;background:#f8fafc;border:1px solid var(--border);border-radius:6px;padding:6px 8px"></div>
       <div class="modal-actions">
         <button type="button" class="btn-cancel" onclick="tutupModalHapus()">Batal</button>
         <button type="button" class="btn-confirm danger" id="btnKonfirmasiHapus" onclick="eksekusiHapus()">Ya, Hapus</button>
@@ -1545,254 +351,99 @@
 
   <script>
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwn9Yeq-R_xHEfzwMOY9tHvV3RHSHS8CMvoeS7vuR4O--ZdyvweqzZzXVtyF1nj13TAyg/exec';
-    (function initGasBridge() {
+    (function() {
       if (window.google && window.google.script && window.google.script.run) return;
-      function callGasApi(action, payload) {
+      function callGas(action, payload) {
         return fetch(GAS_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action, payload })
-        }).then(function(res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          return res.json();
-        });
+          body: JSON.stringify({ action: action, payload: payload })
+        }).then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
       }
-      function createRunner(onSuccess, onFailure) {
+      function runner(ok, err) {
         return new Proxy({}, {
-          get: function(_, prop) {
-            if (prop === 'withSuccessHandler') {
-              return function(fn) { return createRunner(fn, onFailure); };
-            }
-            if (prop === 'withFailureHandler') {
-              return function(fn) { return createRunner(onSuccess, fn); };
-            }
+          get: function(_, p) {
+            if (p === 'withSuccessHandler') return function(fn) { return runner(fn, err); };
+            if (p === 'withFailureHandler') return function(fn) { return runner(ok, fn); };
             return function() {
-              var args = Array.prototype.slice.call(arguments);
-              var payload = args.length <= 1 ? args[0] : { key: args[0], value: args[1] };
-              callGasApi(String(prop), payload)
-                .then(function(data) { if (typeof onSuccess === 'function') onSuccess(data); })
-                .catch(function(err) { if (typeof onFailure === 'function') onFailure(err); });
+              var a = arguments;
+              var pl = a.length <= 1 ? a[0] : { key: a[0], value: a[1] };
+              callGas(String(p), pl).then(function(d) { if (ok) ok(d); }).catch(function(e) { if (err) err(e); });
             };
           }
         });
       }
-      window.google = { script: { get run() { return createRunner(null, null); } } };
+      window.google = { script: { get run() { return runner(null, null); } } };
     })();
 
-    const DRAFT_STORAGE_KEY = 'ulecell_auto_draft_v2';
-    const BULAN_INDO = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    let allTransactions = [];
-    let allRekapLaba = [];
-    let modalAwalNilai = 1000000;
-    let deleteTargetId = null;
-    let deleteTargetType = 'trx';
-    let calViewYear = new Date().getFullYear();
-    let calViewMonth = new Date().getMonth();
-    let activeCalTarget = 'trx';
-    let activePoinKey = null;
-    let defaultWalletList = ['DANA', 'BRIMO', 'LIVIN', 'CASH'];
-    let rincianDompetAktif = {};
-    let dompetCeklisAktif = {};
-    let editingRekapId = null;
-    let editingRekapIsoDate = '';
-    let editingRekapTimeSuffix = '00:00:00';
-    let draftSyncTimer = null;
-    let lastDraftSignature = '';
-    let isRestoringDraft = false;
+    const DRAFT_KEY = 'ulecell_auto_draft_v2';
+    const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    let allTransactions = [], allRekapLaba = [], modalAwalNilai = 1000000;
+    let deleteTargetId = null, deleteTargetType = 'trx';
+    let calViewYear = new Date().getFullYear(), calViewMonth = new Date().getMonth(), activeCalTarget = 'trx';
+    let activePoinKey = null, defaultWalletList = ['DANA','BRIMO','LIVIN','CASH'];
+    let rincianDompetAktif = {}, dompetCeklisAktif = {};
+    let editingRekapId = null, editingRekapIsoDate = '', editingRekapTimeSuffix = '00:00:00';
+    let isRestoringDraft = false, searchDebounceTimer = null, cachedCustomerNames = null;
+    const $ = function(id) { return document.getElementById(id); };
 
-    function deteksiDanTerapkanUkuranPerangkat() {
-      const vw = Math.max(280, window.innerWidth || document.documentElement.clientWidth || 390);
-      const vh = Math.max(420, window.innerHeight || document.documentElement.clientHeight || 844);
-      const root = document.documentElement;
-      const ua = navigator.userAgent || '';
-
-      let deviceCategory = 'phone-standard';
-      let scale = 1;
-
-      const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-      const isTabletUa = /iPad|Android(?!.*Mobile)|Tablet/i.test(ua);
-      const isDesktopUa = !isTouch && !isTabletUa && vw >= 900;
-
-      if (isDesktopUa || (!isTouch && vw >= 1024)) {
-        deviceCategory = 'desktop';
-        scale = Math.max(0.96, Math.min(1.12, vw / 1280));
-      } else if (isTabletUa || (isTouch && Math.min(vw, vh) >= 600)) {
-        deviceCategory = 'tablet';
-        scale = Math.max(1.02, Math.min(1.24, Math.min(vw, vh) / 640));
-      } else if (vw <= 360 || vh <= 667) {
-        deviceCategory = 'phone-compact';
-        scale = Math.max(0.86, Math.min(0.96, vw / 375));
-      } else if (vw >= 412 || vh >= 880) {
-        deviceCategory = 'phone-large';
-        scale = Math.max(1.0, Math.min(1.14, vw / 390));
-      } else {
-        deviceCategory = 'phone-standard';
-        scale = Math.max(0.94, Math.min(1.05, vw / 390));
-      }
-
-      root.style.setProperty('--ui-scale', scale.toFixed(3));
-      root.style.setProperty('--vp-w', vw + 'px');
-      root.style.setProperty('--vp-h', vh + 'px');
-
-      root.classList.remove(
-        'device-phone-compact',
-        'device-phone-standard',
-        'device-phone-large',
-        'device-tablet',
-        'device-desktop'
-      );
-      root.classList.add('device-' + deviceCategory);
+    function terapkanSkalaLayar() {
+      const vw = Math.max(280, window.innerWidth || 390);
+      const vh = Math.max(420, window.innerHeight || 844);
+      const scale = vw >= 768 ? Math.max(0.98, Math.min(1.12, vw / 900)) : Math.max(0.88, Math.min(1.1, vw / 390));
+      document.documentElement.style.setProperty('--ui-scale', scale.toFixed(3));
     }
 
     function bacaDraftLokal() {
-      try {
-        const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        return parsed && typeof parsed === 'object' ? parsed : null;
-      } catch (e) {
-        return null;
-      }
+      try { const r = localStorage.getItem(DRAFT_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; }
     }
 
-    function simpanDraftLokal(draftObj) {
-      try {
-        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draftObj));
-      } catch (e) {}
-    }
-
-    function hapusDraftLokal() {
-      try {
-        localStorage.removeItem(DRAFT_STORAGE_KEY);
-      } catch (e) {}
-    }
-
-    function kumpulkanStateDraftSaatIni() {
-      const activePaneRekap = document.getElementById('paneRekap');
-      const activeTab = activePaneRekap && activePaneRekap.classList.contains('active') ? 'rekap' : 'trx';
-      const jenisChecked = document.querySelector('input[name="jenisTrx"]:checked');
-      return {
-        updatedAt: Date.now(),
-        activeTab: activeTab,
-        trx: {
-          aplikasi: (document.getElementById('aplikasiSelect') || {}).value || '',
-          jenis: jenisChecked ? jenisChecked.value : 'Tarik',
-          keuntungan: (document.getElementById('keuntunganInput') || {}).value || '0',
-          nominal: (document.getElementById('nominalInput') || {}).value || '',
-          pelanggan: (document.getElementById('pelangganInput') || {}).value || ''
-        },
-        rekap: {
-          tabungan: (document.getElementById('tabunganInput') || {}).value || '',
-          omzet: (document.getElementById('omzetInput') || {}).value || '',
-          tarikSaldo: (document.getElementById('tarikSaldoInput') || {}).value || '',
-          rincianDompet: Object.assign({}, rincianDompetAktif),
-          ceklisDompet: Object.assign({}, dompetCeklisAktif)
-        }
-      };
-    }
-
-    function sinkronkanDraftKeServer(draftObj) {
-      if (!draftObj) return;
-      const signature = JSON.stringify({
-        activeTab: draftObj.activeTab,
-        trx: draftObj.trx,
-        rekap: draftObj.rekap
-      });
-      if (signature === lastDraftSignature) return;
-      lastDraftSignature = signature;
-      try {
-        google.script.run
-          .withFailureHandler(function() {})
-          .simpanDraftServer(JSON.stringify(draftObj));
-      } catch (e) {}
-    }
-
-    function simpanDraftOtomatis(immediate) {
+    function simpanDraftOtomatis() {
       if (isRestoringDraft) return;
-      const draftObj = kumpulkanStateDraftSaatIni();
-      simpanDraftLokal(draftObj);
-      if (draftSyncTimer) {
-        clearTimeout(draftSyncTimer);
-        draftSyncTimer = null;
-      }
-      if (immediate) {
-        sinkronkanDraftKeServer(draftObj);
-      } else {
-        draftSyncTimer = setTimeout(function() {
-          sinkronkanDraftKeServer(kumpulkanStateDraftSaatIni());
-        }, 250);
-      }
+      try {
+        const jenisEl = document.querySelector('input[name="jenisTrx"]:checked');
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({
+          updatedAt: Date.now(),
+          activeTab: $('paneRekap').classList.contains('active') ? 'rekap' : 'trx',
+          trx: {
+            aplikasi: $('aplikasiSelect').value || '',
+            jenis: jenisEl ? jenisEl.value : 'Tarik',
+            keuntungan: $('keuntunganInput').value || '0',
+            nominal: $('nominalInput').value || '',
+            pelanggan: $('pelangganInput').value || ''
+          },
+          rekap: {
+            tabungan: $('tabunganInput').value || '',
+            omzet: $('omzetInput').value || '',
+            tarikSaldo: $('tarikSaldoInput').value || '',
+            rincianDompet: Object.assign({}, rincianDompetAktif),
+            ceklisDompet: Object.assign({}, dompetCeklisAktif)
+          }
+        }));
+      } catch (e) {}
     }
 
-    function simpanDraftTrx(immediate) {
-      simpanDraftOtomatis(Boolean(immediate));
-    }
-
-    function simpanDraftRekap(immediate) {
-      simpanDraftOtomatis(Boolean(immediate));
-    }
-
-    function terapkanDataDraftKeForm(draftObj) {
-      if (!draftObj || typeof draftObj !== 'object') return;
+    function terapkanDraft(d) {
+      if (!d || typeof d !== 'object') return;
       isRestoringDraft = true;
       try {
-        if (draftObj.activeTab === 'rekap' || draftObj.activeTab === 'trx') {
-          switchMainTab(draftObj.activeTab);
-        }
+        if (d.activeTab === 'rekap' || d.activeTab === 'trx') switchMainTab(d.activeTab);
+        const t = d.trx || {};
+        if (t.aplikasi && Array.from($('aplikasiSelect').options).some(o => o.value === t.aplikasi)) $('aplikasiSelect').value = t.aplikasi;
+        if (t.jenis === 'Transfer') $('jenisTransfer').checked = true;
+        else if (t.jenis === 'Tarik') $('jenisTarik').checked = true;
+        if (t.nominal) $('nominalInput').value = t.nominal;
+        if (t.pelanggan) $('pelangganInput').value = t.pelanggan;
+        if (t.keuntungan) $('keuntunganInput').value = t.keuntungan;
+        else perbaruiKeuntungan();
 
-        const trx = draftObj.trx || {};
-        const appSel = document.getElementById('aplikasiSelect');
-        if (trx.aplikasi && appSel) {
-          const hasOpt = Array.from(appSel.options).some(function(opt) { return opt.value === trx.aplikasi; });
-          if (hasOpt) {
-            appSel.value = trx.aplikasi;
-          }
-        }
-        if (trx.jenis === 'Transfer') {
-          const rTf = document.getElementById('jenisTransfer');
-          if (rTf) rTf.checked = true;
-        } else if (trx.jenis === 'Tarik') {
-          const rTk = document.getElementById('jenisTarik');
-          if (rTk) rTk.checked = true;
-        }
-
-        const nomEl = document.getElementById('nominalInput');
-        if (nomEl && typeof trx.nominal === 'string' && trx.nominal !== '') {
-          nomEl.value = trx.nominal;
-        }
-
-        const pelEl = document.getElementById('pelangganInput');
-        if (pelEl && typeof trx.pelanggan === 'string' && trx.pelanggan !== '') {
-          pelEl.value = trx.pelanggan;
-        }
-
-        const untEl = document.getElementById('keuntunganInput');
-        if (untEl && typeof trx.keuntungan === 'string' && trx.keuntungan !== '') {
-          untEl.value = trx.keuntungan;
-        } else {
-          perbaruiKeuntungan();
-        }
-
-        const rkp = draftObj.rekap || {};
+        const r = d.rekap || {};
         if (!getRekapHariIniItem() && !editingRekapId) {
-          const tabEl = document.getElementById('tabunganInput');
-          if (tabEl && typeof rkp.tabungan === 'string' && rkp.tabungan !== '') {
-            tabEl.value = rkp.tabungan;
-          }
-          if (rkp.rincianDompet && typeof rkp.rincianDompet === 'object') {
-            rincianDompetAktif = Object.assign({}, rkp.rincianDompet);
-          }
-          if (rkp.ceklisDompet && typeof rkp.ceklisDompet === 'object') {
-            dompetCeklisAktif = Object.assign({}, rkp.ceklisDompet);
-          }
-          const omzEl = document.getElementById('omzetInput');
-          if (omzEl && typeof rkp.omzet === 'string' && rkp.omzet !== '') {
-            omzEl.value = rkp.omzet;
-          }
-          const trkEl = document.getElementById('tarikSaldoInput');
-          if (trkEl && typeof rkp.tarikSaldo === 'string' && rkp.tarikSaldo !== '') {
-            trkEl.value = rkp.tarikSaldo;
-          }
+          if (r.tabungan) $('tabunganInput').value = r.tabungan;
+          if (r.rincianDompet) rincianDompetAktif = Object.assign({}, r.rincianDompet);
+          if (r.ceklisDompet) dompetCeklisAktif = Object.assign({}, r.ceklisDompet);
+          if (r.omzet) $('omzetInput').value = r.omzet;
+          if (r.tarikSaldo) $('tarikSaldoInput').value = r.tarikSaldo;
         }
         hitungRumusLabaPreview();
       } finally {
@@ -1800,409 +451,203 @@
       }
     }
 
-    function pulihkanDraftTersimpan(serverDraftRaw) {
-      const localDraft = bacaDraftLokal();
-      let serverDraft = null;
-      if (serverDraftRaw) {
-        try {
-          serverDraft = typeof serverDraftRaw === 'string' ? JSON.parse(serverDraftRaw) : serverDraftRaw;
-        } catch (e) {
-          serverDraft = null;
-        }
-      }
-
-      let chosen = localDraft;
-      if (serverDraft && (!localDraft || (Number(serverDraft.updatedAt) || 0) > (Number(localDraft.updatedAt) || 0))) {
-        chosen = serverDraft;
-        simpanDraftLokal(serverDraft);
-      }
-      if (chosen) {
-        terapkanDataDraftKeForm(chosen);
-      }
-    }
-
-    function bersihkanDraftTersimpan() {
-      hapusDraftLokal();
-      lastDraftSignature = '';
-      try {
-        google.script.run
-          .withFailureHandler(function() {})
-          .hapusDraftServer();
-      } catch (e) {}
-    }
-
-    function switchMainTab(tabName) {
-      const isRekap = tabName === 'rekap';
-      document.getElementById('tabBtnTrx').classList.toggle('active', !isRekap);
-      document.getElementById('tabBtnRekap').classList.toggle('active', isRekap);
-      document.getElementById('paneTrx').classList.toggle('active', !isRekap);
-      document.getElementById('paneRekap').classList.toggle('active', isRekap);
-      simpanDraftOtomatis(true);
-      if (isRekap) {
-        hitungRumusLabaPreview();
-        renderRekapLaba();
-      }
+    function switchMainTab(tab) {
+      const isRekap = tab === 'rekap';
+      $('tabBtnTrx').classList.toggle('active', !isRekap);
+      $('tabBtnRekap').classList.toggle('active', isRekap);
+      $('paneTrx').classList.toggle('active', !isRekap);
+      $('paneRekap').classList.toggle('active', isRekap);
+      simpanDraftOtomatis();
+      if (isRekap) { hitungRumusLabaPreview(); renderRekapLaba(); }
     }
 
     function updateJam() {
-      const now = new Date();
-      const tgl = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
-      const jam = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
-      document.getElementById('liveClock').textContent = `${tgl} ${jam}`;
+      const n = new Date();
+      $('liveClock').textContent = `${String(n.getDate()).padStart(2,'0')}/${String(n.getMonth()+1).padStart(2,'0')}/${n.getFullYear()} ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;
     }
     setInterval(updateJam, 1000);
     updateJam();
 
     function getTodayISO() {
-      const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+      const n = new Date();
+      return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
     }
-
     function getTodayString() {
-      const now = new Date();
-      return `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+      const n = new Date();
+      return `${String(n.getDate()).padStart(2,'0')}/${String(n.getMonth()+1).padStart(2,'0')}/${n.getFullYear()}`;
     }
-
-    function isoToIndoDate(isoStr) {
-      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return getTodayString();
-      const parts = isoStr.split('-');
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    function isoToIndoDate(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return getTodayString();
+      const p = iso.split('-');
+      return `${p[2]}/${p[1]}/${p[0]}`;
     }
-
-    function setTanggalValue(isoStr) {
-      const cleanIso = (isoStr && /^\d{4}-\d{2}-\d{2}$/.test(isoStr)) ? isoStr : getTodayISO();
-      const hiddenInput = document.getElementById('filterTanggal');
-      const btn = document.getElementById('filterTanggalBtn');
-      const wrap = document.getElementById('dateFilterWrap');
-      hiddenInput.value = cleanIso;
-      btn.textContent = isoToIndoDate(cleanIso);
-      if (wrap) {
-        wrap.classList.toggle('has-value', cleanIso !== getTodayISO());
-      }
+    function setTanggalValue(iso) {
+      const clean = (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) ? iso : getTodayISO();
+      $('filterTanggal').value = clean;
+      $('filterTanggalBtn').textContent = isoToIndoDate(clean);
+      $('dateFilterWrap').classList.toggle('has-value', clean !== getTodayISO());
       renderTransaksi();
     }
-
-    function resetTanggalKeHariIni() {
-      setTanggalValue(getTodayISO());
-    }
+    function resetTanggalKeHariIni() { setTanggalValue(getTodayISO()); }
 
     function handleSearchInput() {
-      const inp = document.getElementById('searchTrxInput');
-      const wrap = document.getElementById('searchFilterWrap');
-      if (wrap) {
-        wrap.classList.toggle('has-value', Boolean(inp && inp.value.trim().length > 0));
-      }
-      renderTransaksi();
+      $('searchFilterWrap').classList.toggle('has-value', $('searchTrxInput').value.trim().length > 0);
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(renderTransaksi, 110);
     }
-
-    function resetPencarian() {
-      const inp = document.getElementById('searchTrxInput');
-      if (inp) inp.value = '';
-      handleSearchInput();
-    }
-
+    function resetPencarian() { $('searchTrxInput').value = ''; handleSearchInput(); }
     function handleFilterAplikasiChange() {
-      const sel = document.getElementById('filterAplikasi');
-      const wrap = document.getElementById('appFilterWrap');
-      if (wrap) {
-        wrap.classList.toggle('has-value', Boolean(sel && sel.value !== 'SEMUA'));
-      }
+      $('appFilterWrap').classList.toggle('has-value', $('filterAplikasi').value !== 'SEMUA');
       renderTransaksi();
     }
-
-    function resetFilterAplikasi() {
-      const sel = document.getElementById('filterAplikasi');
-      if (sel) sel.value = 'SEMUA';
-      handleFilterAplikasiChange();
-    }
+    function resetFilterAplikasi() { $('filterAplikasi').value = 'SEMUA'; handleFilterAplikasiChange(); }
 
     function bukaKalenderPop(target) {
       activeCalTarget = target || 'trx';
-      let baseIso = getTodayISO();
-      if (activeCalTarget === 'rekap') {
-        baseIso = editingRekapIsoDate || getTodayISO();
-      } else {
-        baseIso = document.getElementById('filterTanggal').value || getTodayISO();
-      }
-      const parts = baseIso.split('-');
-      calViewYear = parseInt(parts[0], 10) || new Date().getFullYear();
-      calViewMonth = (parseInt(parts[1], 10) || (new Date().getMonth() + 1)) - 1;
+      const base = activeCalTarget === 'rekap' ? (editingRekapIsoDate || getTodayISO()) : ($('filterTanggal').value || getTodayISO());
+      const p = base.split('-');
+      calViewYear = parseInt(p[0], 10) || new Date().getFullYear();
+      calViewMonth = (parseInt(p[1], 10) || 1) - 1;
       renderKalenderGrid();
-      document.getElementById('calOverlay').style.display = 'flex';
+      $('calOverlay').style.display = 'flex';
     }
-
-    function tutupKalenderPop() {
-      document.getElementById('calOverlay').style.display = 'none';
-    }
-
-    function handleCalOverlayClick(event) {
-      if (event.target && event.target.id === 'calOverlay') {
-        tutupKalenderPop();
-      }
-    }
-
+    function tutupKalenderPop() { $('calOverlay').style.display = 'none'; }
     function geserBulanKalender(delta) {
-      const nextDate = new Date(calViewYear, calViewMonth + delta, 1);
-      calViewYear = nextDate.getFullYear();
-      calViewMonth = nextDate.getMonth();
+      const d = new Date(calViewYear, calViewMonth + delta, 1);
+      calViewYear = d.getFullYear();
+      calViewMonth = d.getMonth();
       renderKalenderGrid();
     }
-
-    function pilihTanggalKalender(isoStr) {
-      if (activeCalTarget === 'rekap' && editingRekapId) {
-        editingRekapIsoDate = isoStr;
-        perbaruiStatusKunciRekap();
-      } else {
-        setTanggalValue(isoStr);
-      }
+    function pilihTanggalKalender(iso) {
+      if (activeCalTarget === 'rekap' && editingRekapId) { editingRekapIsoDate = iso; perbaruiStatusKunciRekap(); }
+      else setTanggalValue(iso);
       tutupKalenderPop();
     }
-
     function renderKalenderGrid() {
-      const titleEl = document.getElementById('calMonthTitle');
-      const gridEl = document.getElementById('calDaysGrid');
-      titleEl.textContent = `${BULAN_INDO[calViewMonth]} ${calViewYear}`;
-
-      const selectedIso = (activeCalTarget === 'rekap' && editingRekapId)
-        ? (editingRekapIsoDate || getTodayISO())
-        : (document.getElementById('filterTanggal').value || getTodayISO());
-      const todayIso = getTodayISO();
-      const firstDayIndex = new Date(calViewYear, calViewMonth, 1).getDay();
-      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
-
-      let html = '';
-      for (let i = 0; i < firstDayIndex; i++) {
-        html += '<button type="button" class="cal-day-btn empty" tabindex="-1"></button>';
+      $('calMonthTitle').textContent = `${BULAN[calViewMonth]} ${calViewYear}`;
+      const sel = (activeCalTarget === 'rekap' && editingRekapId) ? (editingRekapIsoDate || getTodayISO()) : ($('filterTanggal').value || getTodayISO());
+      const today = getTodayISO();
+      const first = new Date(calViewYear, calViewMonth, 1).getDay();
+      const days = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      let html = '<button type="button" class="cal-day-btn empty" tabindex="-1"></button>'.repeat(first);
+      for (let d = 1; d <= days; d++) {
+        const iso = `${calViewYear}-${String(calViewMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        html += `<button type="button" class="cal-day-btn${iso===today?' today':''}${iso===sel?' selected':''}" onclick="pilihTanggalKalender('${iso}')">${d}</button>`;
       }
-      for (let day = 1; day <= daysInMonth; day++) {
-        const mStr = String(calViewMonth + 1).padStart(2, '0');
-        const dStr = String(day).padStart(2, '0');
-        const isoStr = `${calViewYear}-${mStr}-${dStr}`;
-        const classes = ['cal-day-btn'];
-        if (isoStr === todayIso) classes.push('today');
-        if (isoStr === selectedIso) classes.push('selected');
-        html += `<button type="button" class="${classes.join(' ')}" onclick="pilihTanggalKalender('${isoStr}')">${day}</button>`;
-      }
-      gridEl.innerHTML = html;
+      $('calDaysGrid').innerHTML = html;
     }
 
     function resetSemuaKeBawaan() {
-      const appSel = document.getElementById('aplikasiSelect');
-      if (appSel && appSel.options.length > 0) {
-        appSel.selectedIndex = 0;
-      }
-      const radioTarik = document.getElementById('jenisTarik');
-      if (radioTarik) radioTarik.checked = true;
-
-      document.getElementById('nominalInput').value = '';
-      document.getElementById('pelangganInput').value = '';
+      const appSel = $('aplikasiSelect');
+      if (appSel.options.length > 0) appSel.selectedIndex = 0;
+      $('jenisTarik').checked = true;
+      $('nominalInput').value = '';
+      $('pelangganInput').value = '';
       tutupSaranPelanggan();
       perbaruiKeuntungan();
-
-      document.getElementById('searchTrxInput').value = '';
-      const searchWrap = document.getElementById('searchFilterWrap');
-      if (searchWrap) searchWrap.classList.remove('has-value');
-
-      document.getElementById('filterAplikasi').value = 'SEMUA';
-      const appWrap = document.getElementById('appFilterWrap');
-      if (appWrap) appWrap.classList.remove('has-value');
-
-      document.getElementById('filterJenis').value = 'SEMUA';
-      bersihkanDraftTersimpan();
+      $('searchTrxInput').value = '';
+      $('searchFilterWrap').classList.remove('has-value');
+      $('filterAplikasi').value = 'SEMUA';
+      $('appFilterWrap').classList.remove('has-value');
+      $('filterJenis').value = 'SEMUA';
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
       setTanggalValue(getTodayISO());
     }
 
-    function formatRupiah(angka) {
-      const num = Math.round(Number(angka) || 0);
-      const sign = num < 0 ? '-' : '';
-      return sign + Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    function formatRupiah(n) {
+      const num = Math.round(Number(n) || 0);
+      return (num < 0 ? '-' : '') + Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     }
-
-    function parseAngka(str) {
-      if (!str) return 0;
-      const cleaned = String(str).replace(/\./g, '').replace(/[^0-9-]/g, '');
-      return parseInt(cleaned, 10) || 0;
+    function parseAngka(s) {
+      return s ? (parseInt(String(s).replace(/\./g, '').replace(/[^0-9-]/g, ''), 10) || 0) : 0;
     }
-
-    function formatInputRibuan(input) {
-      const raw = input.value.replace(/[^0-9]/g, '');
-      if (!raw) {
-        input.value = '';
-        return;
-      }
-      input.value = formatRupiah(parseInt(raw, 10));
+    function formatInputRibuan(inp) {
+      const raw = inp.value.replace(/[^0-9]/g, '');
+      inp.value = raw ? formatRupiah(parseInt(raw, 10)) : '';
     }
-
     function tutupKeyboardEnter(e) {
-      if (e.key === 'Enter' || e.keyCode === 13) {
-        e.preventDefault();
-        if (e.target && typeof e.target.blur === 'function') {
-          e.target.blur();
-        }
-      }
+      if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); e.target.blur(); }
     }
-
     function toProperCase(str) {
-      const cleaned = String(str || '').replace(/\s+/g, ' ').trim();
-      if (!cleaned) return '';
-      return cleaned
-        .toLowerCase()
-        .replace(/(^|[\s.'\-/&(])([a-z0-9])/g, function(_, sep, ch) {
-          return sep + ch.toUpperCase();
-        });
+      const c = String(str || '').replace(/\s+/g, ' ').trim();
+      return c ? c.toLowerCase().replace(/(^|[\s.'\-/&(])([a-z0-9])/g, (_, s, ch) => s + ch.toUpperCase()) : '';
     }
 
-    function getDaftarNamaPelangganUnik() {
-      const seen = new Set();
-      const names = [];
-      (allTransactions || []).forEach(function(t) {
-        const clean = toProperCase(t && t.pelanggan ? t.pelanggan : '');
-        if (!clean) return;
-        const key = clean.toLowerCase();
-        if (!seen.has(key)) {
-          seen.add(key);
-          names.push(clean);
-        }
+    function getNamaPelangganUnik() {
+      if (cachedCustomerNames) return cachedCustomerNames;
+      const seen = new Set(), out = [];
+      allTransactions.forEach(t => {
+        const c = toProperCase(t.pelanggan);
+        if (c && !seen.has(c.toLowerCase())) { seen.add(c.toLowerCase()); out.push(c); }
       });
-      return names;
+      cachedCustomerNames = out;
+      return out;
     }
-
     function tampilkanSaranPelanggan() {
-      const inp = document.getElementById('pelangganInput');
-      const listEl = document.getElementById('pelangganSuggestList');
-      if (!inp || !listEl) return;
-
-      const query = String(inp.value || '').trim().toLowerCase();
-      if (!query) {
-        tutupSaranPelanggan();
-        return;
-      }
-
-      const candidates = getDaftarNamaPelangganUnik();
-      const matches = candidates.filter(function(name) {
-        return name.toLowerCase().includes(query);
-      });
-
-      if (matches.length === 0) {
-        tutupSaranPelanggan();
-        return;
-      }
-
-      listEl.innerHTML = matches.slice(0, 5).map(function(name) {
-        const safeAttr = escapeHtml(name).replace(/'/g, '&#39;');
-        return `<div class="pelanggan-suggest-item" onmousedown="pilihSaranPelanggan(event, '${safeAttr}')"><span class="pelanggan-suggest-name">${escapeHtml(name)}</span></div>`;
-      }).join('');
+      const q = $('pelangganInput').value.trim().toLowerCase();
+      if (!q) return tutupSaranPelanggan();
+      const m = getNamaPelangganUnik().filter(n => n.toLowerCase().includes(q)).slice(0, 5);
+      if (!m.length) return tutupSaranPelanggan();
+      const listEl = $('pelangganSuggestList');
+      listEl.innerHTML = m.map(n => `<div class="pelanggan-suggest-item" onmousedown="pilihSaranPelanggan(event,'${escapeHtml(n)}')"><span class="pelanggan-suggest-name">${escapeHtml(n)}</span></div>`).join('');
       listEl.classList.add('open');
     }
-
-    function pilihSaranPelanggan(event, name) {
-      if (event) event.preventDefault();
-      const inp = document.getElementById('pelangganInput');
-      if (inp) {
-        inp.value = toProperCase(name);
-      }
+    function pilihSaranPelanggan(e, name) {
+      if (e) e.preventDefault();
+      $('pelangganInput').value = toProperCase(name);
       tutupSaranPelanggan();
-      simpanDraftTrx(true);
+      simpanDraftOtomatis();
     }
-
     function tutupSaranPelanggan() {
-      const listEl = document.getElementById('pelangganSuggestList');
-      if (listEl) {
-        listEl.classList.remove('open');
-        listEl.innerHTML = '';
-      }
+      const el = $('pelangganSuggestList');
+      el.classList.remove('open');
+      el.innerHTML = '';
     }
-
-    function handlePelangganInput() {
-      tampilkanSaranPelanggan();
-      simpanDraftTrx();
-    }
-
+    function handlePelangganInput() { tampilkanSaranPelanggan(); simpanDraftOtomatis(); }
     function handlePelangganBlur() {
-      const inp = document.getElementById('pelangganInput');
-      if (inp && inp.value.trim()) {
-        inp.value = toProperCase(inp.value);
-      }
-      setTimeout(function() {
-        tutupSaranPelanggan();
-        simpanDraftTrx(true);
-      }, 140);
+      const inp = $('pelangganInput');
+      if (inp.value.trim()) inp.value = toProperCase(inp.value);
+      setTimeout(() => { tutupSaranPelanggan(); simpanDraftOtomatis(); }, 130);
     }
-
     function handlePelangganKeydown(e) {
-      if (e.key === 'Escape') {
-        tutupSaranPelanggan();
-        return;
-      }
-      tutupKeyboardEnter(e);
+      if (e.key === 'Escape') tutupSaranPelanggan();
+      else tutupKeyboardEnter(e);
     }
 
-    function hitungKeuntunganOtomatis(nominal, aplikasi, jenis) {
-      if (!nominal || nominal <= 0) return 0;
-      const appUpper = String(aplikasi || '').trim().toUpperCase();
-      if (appUpper === 'MATERAI') return nominal;
-      if (appUpper === 'ATM' && jenis === 'Transfer') return 5000;
-      if (nominal <= 99999) return 3000;
-      return Math.ceil(nominal / 1000000) * 5000;
+    function hitungKeuntunganOtomatis(nom, app, jenis) {
+      if (!nom || nom <= 0) return 0;
+      const u = String(app || '').trim().toUpperCase();
+      if (u === 'MATERAI') return nom;
+      if (u === 'ATM' && jenis === 'Transfer') return 5000;
+      return nom <= 99999 ? 3000 : Math.ceil(nom / 1000000) * 5000;
     }
-
     function perbaruiKeuntungan() {
-      const nominal = parseAngka(document.getElementById('nominalInput').value);
-      const aplikasi = document.getElementById('aplikasiSelect').value;
+      const nom = parseAngka($('nominalInput').value);
+      const app = $('aplikasiSelect').value;
       const jenisEl = document.querySelector('input[name="jenisTrx"]:checked');
-      const jenis = jenisEl ? jenisEl.value : 'Tarik';
-      const untung = hitungKeuntunganOtomatis(nominal, aplikasi, jenis);
-      document.getElementById('keuntunganInput').value = formatRupiah(untung);
+      $('keuntunganInput').value = formatRupiah(hitungKeuntunganOtomatis(nom, app, jenisEl ? jenisEl.value : 'Tarik'));
     }
-
-    function handleNominalInput(input) {
-      formatInputRibuan(input);
-      perbaruiKeuntungan();
-      simpanDraftTrx();
-    }
+    function handleNominalInput(inp) { formatInputRibuan(inp); perbaruiKeuntungan(); simpanDraftOtomatis(); }
 
     function populateApps(apps) {
-      const select = document.getElementById('aplikasiSelect');
-      const filterSelect = document.getElementById('filterAplikasi');
-      const currentFilter = filterSelect.value;
-
-      select.innerHTML = '';
-      filterSelect.innerHTML = '<option value="SEMUA">All App</option>';
-
-      if (!apps || apps.length === 0) {
-        select.innerHTML = '<option value="">Kosong</option>';
-        return;
-      }
-
-      apps.forEach(app => {
-        const opt1 = document.createElement('option');
-        opt1.value = app;
-        opt1.textContent = app;
-        select.appendChild(opt1);
-
-        const opt2 = document.createElement('option');
-        opt2.value = app;
-        opt2.textContent = app;
-        filterSelect.appendChild(opt2);
-      });
-
-      if (currentFilter === 'SEMUA' || apps.includes(currentFilter)) {
-        filterSelect.value = currentFilter;
-      }
+      const sel = $('aplikasiSelect'), fil = $('filterAplikasi'), cur = fil.value;
+      if (!apps || !apps.length) { sel.innerHTML = '<option value="">Kosong</option>'; return; }
+      sel.innerHTML = apps.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      fil.innerHTML = '<option value="SEMUA">All App</option>' + apps.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      if (cur === 'SEMUA' || apps.includes(cur)) fil.value = cur;
       handleFilterAplikasiChange();
     }
 
     function submitTransaksi(e) {
       e.preventDefault();
-      const aplikasi = document.getElementById('aplikasiSelect').value;
+      const aplikasi = $('aplikasiSelect').value;
       if (!aplikasi) return;
-
       const jenis = document.querySelector('input[name="jenisTrx"]:checked').value;
-      const nominal = parseAngka(document.getElementById('nominalInput').value);
-      const pelanggan = toProperCase(document.getElementById('pelangganInput').value);
-      const keuntungan = parseAngka(document.getElementById('keuntunganInput').value);
+      const nominal = parseAngka($('nominalInput').value);
+      const pelanggan = toProperCase($('pelangganInput').value);
+      const keuntungan = parseAngka($('keuntunganInput').value);
 
-      const btn = document.getElementById('btnSimpan');
+      const btn = $('btnSimpan');
       btn.disabled = true;
       btn.textContent = 'MENYIMPAN...';
 
@@ -2210,791 +655,385 @@
         .withSuccessHandler(function(res) {
           btn.disabled = false;
           btn.textContent = 'SIMPAN TRANSAKSI';
-          document.getElementById('nominalInput').value = '';
-          document.getElementById('pelangganInput').value = '';
+          $('nominalInput').value = '';
+          $('pelangganInput').value = '';
           tutupSaranPelanggan();
           perbaruiKeuntungan();
-
-          const d = bacaDraftLokal() || {};
-          d.trx = {
-            aplikasi: aplikasi,
-            jenis: jenis,
-            keuntungan: document.getElementById('keuntunganInput').value,
-            nominal: '',
-            pelanggan: ''
-          };
-          d.updatedAt = Date.now();
-          simpanDraftLokal(d);
-          sinkronkanDraftKeServer(d);
-
-          if (res.apps) populateApps(res.apps);
-          allTransactions = res.transactions || [];
+          simpanDraftOtomatis();
+          cachedCustomerNames = null;
+          if (res && res.apps) populateApps(res.apps);
+          if (res && res.transactions) allTransactions = res.transactions;
+          else if (res && res.item) allTransactions.unshift(res.item);
           setTanggalValue(getTodayISO());
         })
-        .withFailureHandler(function() {
-          btn.disabled = false;
-          btn.textContent = 'SIMPAN TRANSAKSI';
-        })
-        .simpanTransaksi({ aplikasi, jenis, nominal, pelanggan, keuntungan });
+        .withFailureHandler(function() { btn.disabled = false; btn.textContent = 'SIMPAN TRANSAKSI'; })
+        .simpanTransaksi({ aplikasi: aplikasi, jenis: jenis, nominal: nominal, pelanggan: pelanggan, keuntungan: keuntungan });
     }
 
     function renderTransaksi() {
-      const container = document.getElementById('trxListContainer');
-      const fApp = document.getElementById('filterAplikasi').value;
-      const fJenis = document.getElementById('filterJenis').value;
-      const isoDate = document.getElementById('filterTanggal').value || getTodayISO();
-      const selDateStr = isoToIndoDate(isoDate);
-      const todayStr = getTodayString();
-      const searchInput = document.getElementById('searchTrxInput');
-      const searchQuery = searchInput ? searchInput.value.trim().toLowerCase() : '';
-      const isSearching = searchQuery.length > 0;
+      const container = $('trxListContainer');
+      const fApp = $('filterAplikasi').value;
+      const fJenis = $('filterJenis').value;
+      const isoDate = $('filterTanggal').value || getTodayISO();
+      const selDate = isoToIndoDate(isoDate);
+      const q = $('searchTrxInput').value.trim().toLowerCase();
+      const isSearch = q.length > 0;
 
-      const baseList = isSearching
-        ? allTransactions
-        : allTransactions.filter(t => String(t.waktu || '').startsWith(selDateStr));
-
-      const filtered = baseList.filter(t => {
-        if (fApp !== 'SEMUA' && t.aplikasi !== fApp) return false;
-        if (fJenis !== 'SEMUA' && t.jenis !== fJenis) return false;
-        if (!isSearching) return true;
-
-        const namaPelanggan = toProperCase(t.pelanggan || '').toLowerCase();
-        const appNama = String(t.aplikasi || '').toLowerCase();
-        const jenisTrx = String(t.jenis || '').toLowerCase();
-        const waktuTrx = String(t.waktu || '').toLowerCase();
-        const nomAngka = String(Number(t.nominal) || 0);
-        const nomFormat = formatRupiah(t.nominal).toLowerCase();
-
-        return (
-          namaPelanggan.includes(searchQuery) ||
-          appNama.includes(searchQuery) ||
-          jenisTrx.includes(searchQuery) ||
-          waktuTrx.includes(searchQuery) ||
-          nomAngka.includes(searchQuery) ||
-          nomFormat.includes(searchQuery)
-        );
-      });
-
-      const totalUntung = filtered.reduce((sum, t) => sum + (Number(t.keuntungan) || 0), 0);
-      const bannerEl = document.getElementById('totalUntungHariIni');
-      bannerEl.textContent = 'Rp ' + formatRupiah(totalUntung);
-      bannerEl.classList.toggle('loss', totalUntung < 0);
-
-      const titleLabel = document.getElementById('riwayatTitleLabel');
-      if (isSearching) {
-        titleLabel.textContent = `Hasil Pencarian (${filtered.length})`;
-      } else {
-        titleLabel.textContent = (selDateStr === todayStr) ? 'Riwayat Hari Ini' : `Riwayat ${selDateStr}`;
+      let totalUntung = 0;
+      const filtered = [];
+      for (let i = 0; i < allTransactions.length; i++) {
+        const t = allTransactions[i];
+        const w = String(t.waktu || '');
+        if (!isSearch && !w.startsWith(selDate)) continue;
+        if (fApp !== 'SEMUA' && t.aplikasi !== fApp) continue;
+        if (fJenis !== 'SEMUA' && t.jenis !== fJenis) continue;
+        if (isSearch) {
+          const hay = `${t.pelanggan||''} ${t.aplikasi||''} ${t.jenis||''} ${w} ${t.nominal||0} ${formatRupiah(t.nominal)}`.toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+        totalUntung += Number(t.keuntungan) || 0;
+        filtered.push(t);
       }
-      document.getElementById('jumlahTrxBadge').textContent = `${filtered.length} Trx`;
 
-      if (filtered.length === 0) {
-        const emptyMsg = isSearching
-          ? `Tidak ada transaksi cocok dengan "${escapeHtml(searchInput.value.trim())}"`
-          : `Belum ada transaksi pada ${selDateStr}`;
-        container.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
+      const banner = $('totalUntungHariIni');
+      banner.textContent = 'Rp ' + formatRupiah(totalUntung);
+      banner.classList.toggle('loss', totalUntung < 0);
+      $('riwayatTitleLabel').textContent = isSearch ? `Hasil Pencarian (${filtered.length})` : (selDate === getTodayString() ? 'Riwayat Hari Ini' : `Riwayat ${selDate}`);
+      $('jumlahTrxBadge').textContent = `${filtered.length} Trx`;
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">${isSearch ? `Tidak ada transaksi cocok dengan "${escapeHtml($('searchTrxInput').value.trim())}"` : `Belum ada transaksi pada ${selDate}`}</div>`;
         return;
       }
 
       container.innerHTML = filtered.map(t => {
-        const isTransfer = t.jenis === 'Transfer';
-        const badgeClass = isTransfer ? 'badge-transfer' : 'badge-tarik';
-        const waktuParts = String(t.waktu || '').split(' ');
-        const jamOnly = waktuParts.length > 1 ? waktuParts.slice(1).join(' ') : (t.waktu || '');
-        const waktuTampil = isSearching ? (t.waktu || '') : jamOnly;
+        const isTf = t.jenis === 'Transfer';
+        const w = String(t.waktu || '');
+        const idx = w.indexOf(' ');
+        const waktuTampil = isSearch ? w : (idx > -1 ? w.slice(idx + 1) : w);
         const u = Number(t.keuntungan) || 0;
-        const pelangganClean = toProperCase(t.pelanggan);
-        const pelangganHtml = pelangganClean ? ` &bull; ${escapeHtml(pelangganClean)}` : '';
-
-        return `
-          <div class="trx-item">
-            <div class="trx-left">
-              <div class="trx-top">
-                <span class="badge ${badgeClass}">${escapeHtml(t.jenis)}</span>
-                <span class="trx-time">${escapeHtml(waktuTampil)}</span>
-              </div>
-              <div class="trx-bottom">
-                <span class="trx-app">${escapeHtml(t.aplikasi)}</span> &bull;
-                <span class="trx-nom">Rp ${formatRupiah(t.nominal)}</span>${pelangganHtml}
-              </div>
-            </div>
-            <div class="trx-right">
-              <div class="trx-profit ${u < 0 ? 'loss' : ''}">${u < 0 ? '-' : '+'}Rp ${formatRupiah(Math.abs(u))}</div>
-              <button type="button" class="btn-del" onclick="bukaModalHapus('${t.id}')">Hapus</button>
-            </div>
-          </div>
-        `;
+        const pel = toProperCase(t.pelanggan);
+        return `<div class="trx-item"><div class="trx-left"><div class="trx-top"><span class="badge ${isTf?'badge-transfer':'badge-tarik'}">${escapeHtml(t.jenis)}</span><span class="trx-time">${escapeHtml(waktuTampil)}</span></div><div class="trx-bottom"><span>${escapeHtml(t.aplikasi)}</span> &bull; <span>Rp ${formatRupiah(t.nominal)}</span>${pel?' &bull; '+escapeHtml(pel):''}</div></div><div class="trx-right"><div class="trx-profit ${u<0?'loss':''}">${u<0?'-':'+'}Rp ${formatRupiah(Math.abs(u))}</div><button type="button" class="btn-del" onclick="bukaModalHapus('${t.id}')">Hapus</button></div></div>`;
       }).join('');
     }
 
     function getRekapHariIniItem() {
-      const todayStr = getTodayString();
-      return (allRekapLaba || []).find(r => String(r.waktu || '').startsWith(todayStr)) || null;
+      const today = getTodayString();
+      return allRekapLaba.find(r => String(r.waktu || '').startsWith(today)) || null;
     }
-
-    function isRekapTerkunci() {
-      return Boolean(getRekapHariIniItem()) && !editingRekapId;
-    }
+    function isRekapTerkunci() { return Boolean(getRekapHariIniItem()) && !editingRekapId; }
 
     function perbaruiStatusKunciRekap() {
       const locked = isRekapTerkunci();
-      const card = document.getElementById('rekapFormCard');
-      const banner = document.getElementById('rekapLockBanner');
-      const btnSimpan = document.getElementById('btnSimpanRekap');
-      const btnReset = document.getElementById('btnResetRekap');
-      const inputs = ['tabunganInput', 'omzetInput', 'tarikSaldoInput'];
-
-      if (card) card.classList.toggle('rekap-locked', locked);
-      inputs.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.classList.toggle('locked-field', locked);
-        }
-      });
-
-      if (banner) {
-        if (editingRekapId) {
-          const tglLabel = editingRekapIsoDate ? isoToIndoDate(editingRekapIsoDate) : getTodayString();
-          banner.innerHTML = `<span>Mode Edit Rekap (${escapeHtml(tglLabel)})</span><button type="button" class="rekap-edit-date-btn" onclick="bukaKalenderPop('rekap')">Ubah Tanggal</button>`;
-          banner.className = 'rekap-lock-banner visible edit-mode';
-        } else if (locked) {
-          banner.textContent = 'Rekap laba hari ini sudah tersimpan. Gunakan tombol Edit pada riwayat jika ingin mengubah.';
-          banner.className = 'rekap-lock-banner visible';
-        } else {
-          banner.textContent = '';
-          banner.className = 'rekap-lock-banner';
-        }
+      $('rekapFormCard').classList.toggle('rekap-locked', locked);
+      ['tabunganInput','omzetInput','tarikSaldoInput'].forEach(id => $(id).classList.toggle('locked-field', locked));
+      const banner = $('rekapLockBanner');
+      if (editingRekapId) {
+        banner.innerHTML = `<span>Mode Edit Rekap (${escapeHtml(isoToIndoDate(editingRekapIsoDate))})</span><button type="button" class="rekap-edit-date-btn" onclick="bukaKalenderPop('rekap')">Ubah Tanggal</button>`;
+        banner.className = 'rekap-lock-banner visible edit-mode';
+      } else if (locked) {
+        banner.textContent = 'Rekap laba hari ini sudah tersimpan. Gunakan tombol Edit pada riwayat jika ingin mengubah.';
+        banner.className = 'rekap-lock-banner visible';
+      } else {
+        banner.textContent = '';
+        banner.className = 'rekap-lock-banner';
       }
-
-      if (btnSimpan) {
-        btnSimpan.disabled = locked;
-        btnSimpan.classList.toggle('locked-btn', locked);
-        btnSimpan.classList.toggle('edit-mode-btn', Boolean(editingRekapId));
-        if (editingRekapId) {
-          btnSimpan.textContent = 'SIMPAN PERUBAHAN';
-        } else if (locked) {
-          btnSimpan.textContent = 'REKAP HARI INI SELESAI';
-        } else {
-          btnSimpan.textContent = 'SIMPAN';
-        }
-      }
-
-      if (btnReset) {
-        btnReset.disabled = locked;
-      }
+      const btn = $('btnSimpanRekap');
+      btn.disabled = locked;
+      btn.classList.toggle('locked-btn', locked);
+      btn.classList.toggle('edit-mode-btn', Boolean(editingRekapId));
+      btn.textContent = editingRekapId ? 'SIMPAN PERUBAHAN' : (locked ? 'REKAP HARI INI SELESAI' : 'SIMPAN');
+      $('btnResetRekap').disabled = locked;
     }
 
-    function getSaldoOtomatis(tabunganVal) {
-      const modalAwal = Number(modalAwalNilai) || 1000000;
-      const tab = Number(tabunganVal) || 0;
-      if (!allRekapLaba || allRekapLaba.length === 0) {
-        return modalAwal + tab;
-      }
+    function getSaldoOtomatis(tabVal) {
+      const tab = Number(tabVal) || 0;
+      if (!allRekapLaba.length) return (Number(modalAwalNilai) || 1000000) + tab;
       const prev = allRekapLaba[allRekapLaba.length - 1];
-      const prevOmzet = Number(prev.omzet) || 0;
-      const prevTarik = Number(prev.tarikSaldo) || 0;
-      const prevTab = Number(prev.tabungan) || 0;
-      return prevOmzet - prevTarik - prevTab + tab;
+      return (Number(prev.omzet) || 0) - (Number(prev.tarikSaldo) || 0) - (Number(prev.tabungan) || 0) + tab;
     }
 
     function hitungRumusLabaPreview() {
-      const tab = parseAngka(document.getElementById('tabunganInput').value);
-      const omzet = parseAngka(document.getElementById('omzetInput').value);
+      const tab = parseAngka($('tabunganInput').value);
+      const omzet = parseAngka($('omzetInput').value);
       const saldo = getSaldoOtomatis(tab);
-      const etalase = saldo - tab;
       const untung = omzet - saldo;
-
-      const saldoEl = document.getElementById('sumSaldoTop');
-      if (saldoEl) {
-        saldoEl.textContent = 'Rp ' + formatRupiah(saldo);
-        saldoEl.classList.toggle('loss', saldo < 0);
-      }
-
-      const etalaseEl = document.getElementById('previewEtalaseHariIni');
-      if (etalaseEl) {
-        etalaseEl.textContent = 'Etalase: Rp ' + formatRupiah(etalase);
-      }
-
-      const untungEl = document.getElementById('previewUntungHariIni');
-      if (untungEl) {
-        untungEl.textContent = 'Untung: Rp ' + formatRupiah(untung);
-      }
-
-      const barEl = document.getElementById('labaCalcBar');
-      if (barEl) {
-        barEl.classList.toggle('loss', untung < 0);
-      }
+      const saldoEl = $('sumSaldoTop');
+      saldoEl.textContent = 'Rp ' + formatRupiah(saldo);
+      saldoEl.classList.toggle('loss', saldo < 0);
+      $('previewEtalaseHariIni').textContent = 'Etalase: Rp ' + formatRupiah(saldo - tab);
+      $('previewUntungHariIni').textContent = 'Untung: Rp ' + formatRupiah(untung);
+      $('labaCalcBar').classList.toggle('loss', untung < 0);
     }
 
     function bukaPopupPoin(key) {
       if (isRekapTerkunci()) return;
       activePoinKey = key;
-      const modal = document.getElementById('modalEditPoin');
-      const titleEl = document.getElementById('poinModalTitle');
-      const inputEl = document.getElementById('poinModalInput');
-      if (!modal || !titleEl || !inputEl) return;
-
-      inputEl.classList.remove('text-mode');
-      inputEl.setAttribute('inputmode', 'numeric');
-      inputEl.oninput = function() { formatInputRibuan(inputEl); };
-
-      const mapIds = {
-        tabungan: 'tabunganInput',
-        omzet: 'omzetInput',
-        tarikSaldo: 'tarikSaldoInput'
-      };
-      const mapTitles = {
-        tabungan: 'Tabungan (Rp)',
-        omzet: 'Omzet (Rp)',
-        tarikSaldo: 'Tarik Saldo (Rp)'
-      };
-      const targetInput = document.getElementById(mapIds[key]);
-      titleEl.textContent = mapTitles[key] || 'Edit Poin';
-      inputEl.value = targetInput ? targetInput.value : '';
-
-      modal.style.display = 'flex';
-      setTimeout(function() {
-        inputEl.focus();
-        try { inputEl.select(); } catch (e) {}
-      }, 30);
+      const mapIds = { tabungan: 'tabunganInput', omzet: 'omzetInput', tarikSaldo: 'tarikSaldoInput' };
+      const mapTitles = { tabungan: 'Tabungan (Rp)', omzet: 'Omzet (Rp)', tarikSaldo: 'Tarik Saldo (Rp)' };
+      $('poinModalTitle').textContent = mapTitles[key] || 'Edit Poin';
+      const inp = $('poinModalInput');
+      inp.value = $(mapIds[key]).value;
+      $('modalEditPoin').style.display = 'flex';
+      setTimeout(() => { inp.focus(); try { inp.select(); } catch (e) {} }, 25);
     }
-
-    function tutupPopupPoin() {
-      activePoinKey = null;
-      const modal = document.getElementById('modalEditPoin');
-      if (modal) modal.style.display = 'none';
-    }
-
+    function tutupPopupPoin() { activePoinKey = null; $('modalEditPoin').style.display = 'none'; }
     function handlePoinModalKeydown(e) {
-      if (e.key === 'Enter' || e.keyCode === 13) {
-        e.preventDefault();
-        simpanPopupPoin();
-      } else if (e.key === 'Escape') {
-        tutupPopupPoin();
-      }
+      if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); simpanPopupPoin(); }
+      else if (e.key === 'Escape') tutupPopupPoin();
     }
-
     function simpanPopupPoin() {
       if (!activePoinKey) return;
       const key = activePoinKey;
-      const inputEl = document.getElementById('poinModalInput');
-      const btnSimpan = document.getElementById('btnSimpanPoin');
-      const mapIds = {
-        tabungan: 'tabunganInput',
-        omzet: 'omzetInput',
-        tarikSaldo: 'tarikSaldoInput'
-      };
-      const targetInput = document.getElementById(mapIds[key]);
-      const angka = parseAngka(inputEl ? inputEl.value : '');
-      const formatted = angka > 0 ? formatRupiah(angka) : '';
-
-      if (targetInput) {
-        targetInput.value = formatted;
-      }
+      const mapIds = { tabungan: 'tabunganInput', omzet: 'omzetInput', tarikSaldo: 'tarikSaldoInput' };
+      const angka = parseAngka($('poinModalInput').value);
+      $(mapIds[key]).value = angka > 0 ? formatRupiah(angka) : '';
       hitungRumusLabaPreview();
-      simpanDraftRekap(true);
-
-      if (btnSimpan) btnSimpan.disabled = true;
-      google.script.run
-        .withSuccessHandler(function() {
-          if (btnSimpan) btnSimpan.disabled = false;
-          tutupPopupPoin();
-        })
-        .withFailureHandler(function() {
-          if (btnSimpan) btnSimpan.disabled = false;
-          tutupPopupPoin();
-        })
-        .simpanPoinSementara(key, angka > 0 ? String(angka) : '');
+      simpanDraftOtomatis();
+      tutupPopupPoin();
+      google.script.run.withFailureHandler(function() {}).simpanPoinSementara(key, angka > 0 ? String(angka) : '');
     }
 
-    function getOrderedWalletKeys(sourceMap) {
-      const mapObj = sourceMap && typeof sourceMap === 'object' ? sourceMap : {};
-      const seen = new Set();
-      const ordered = [];
-      (defaultWalletList || []).forEach(function(w) {
-        const clean = String(w || '').trim().toUpperCase();
-        if (clean && !seen.has(clean)) {
-          seen.add(clean);
-          ordered.push(clean);
-        }
+    function getOrderedWalletKeys(mapObj) {
+      const seen = new Set(), out = [];
+      defaultWalletList.concat(Object.keys(mapObj || {})).forEach(w => {
+        const c = String(w || '').trim().toUpperCase();
+        if (c && !seen.has(c)) { seen.add(c); out.push(c); }
       });
-      Object.keys(mapObj).forEach(function(k) {
-        const clean = String(k || '').trim().toUpperCase();
-        if (clean && !seen.has(clean)) {
-          seen.add(clean);
-          ordered.push(clean);
-        }
-      });
-      return ordered;
+      return out;
     }
-
     function renderDompetRows(tempMap) {
-      const listEl = document.getElementById('dompetRowsList');
-      if (!listEl) return;
-      const mapData = tempMap && typeof tempMap === 'object' ? tempMap : rincianDompetAktif;
+      const mapData = tempMap || rincianDompetAktif;
       const keys = getOrderedWalletKeys(mapData);
-
-      if (keys.length === 0) {
+      const listEl = $('dompetRowsList');
+      if (!keys.length) {
         listEl.innerHTML = '<div class="empty-state">Belum ada dompet. Ketik nama lalu klik + Tambah.</div>';
-        updateDompetModalTotal();
-        return;
+        return updateDompetModalTotal();
       }
-
-      listEl.innerHTML = keys.map(function(wallet) {
-        const val = Number(mapData[wallet]) || 0;
-        const safeWallet = escapeHtml(wallet).replace(/'/g, '&#39;');
-        const isChecked = Boolean(dompetCeklisAktif[wallet]);
-        return `
-          <div class="dompet-row-item">
-            <div class="dompet-name-badge" title="${escapeHtml(wallet)}">${escapeHtml(wallet)}</div>
-            <input type="text" class="dompet-nom-input" data-wallet="${safeWallet}" inputmode="numeric" autocomplete="off" placeholder="0" value="${val > 0 ? formatRupiah(val) : ''}" oninput="formatInputRibuan(this); updateDompetModalTotal();" onkeydown="tutupKeyboardEnter(event)">
-            <button type="button" class="btn-check-dompet ${isChecked ? 'checked' : ''}" title="Simpan & Ceklis" onclick="toggleCeklisDompet('${safeWallet}', this)">&#10003;</button>
-            <button type="button" class="btn-del-dompet" title="Hapus Dompet" onclick="hapusDompet('${safeWallet}')">&times;</button>
-          </div>
-        `;
+      listEl.innerHTML = keys.map(w => {
+        const val = Number(mapData[w]) || 0;
+        const safe = escapeHtml(w);
+        return `<div class="dompet-row-item"><div class="dompet-name-badge">${safe}</div><input type="text" class="dompet-nom-input" data-wallet="${safe}" inputmode="numeric" autocomplete="off" placeholder="0" value="${val>0?formatRupiah(val):''}" oninput="formatInputRibuan(this);updateDompetModalTotal()" onkeydown="tutupKeyboardEnter(event)"><button type="button" class="btn-check-dompet ${dompetCeklisAktif[w]?'checked':''}" onclick="toggleCeklisDompet('${safe}',this)">&#10003;</button><button type="button" class="btn-del-dompet" onclick="hapusDompet('${safe}')">&times;</button></div>`;
       }).join('');
       updateDompetModalTotal();
     }
-
     function collectDompetInputMap() {
       const map = {};
-      document.querySelectorAll('.dompet-nom-input').forEach(function(inp) {
-        const wallet = String(inp.getAttribute('data-wallet') || '').trim().toUpperCase();
-        if (wallet) {
-          map[wallet] = parseAngka(inp.value);
-        }
+      document.querySelectorAll('.dompet-nom-input').forEach(inp => {
+        const w = String(inp.getAttribute('data-wallet') || '').trim().toUpperCase();
+        if (w) map[w] = parseAngka(inp.value);
       });
       return map;
     }
-
     function updateDompetModalTotal() {
-      const pill = document.getElementById('dompetModalTotalPill');
-      if (!pill) return;
-      const map = collectDompetInputMap();
-      const total = Object.values(map).reduce(function(sum, v) { return sum + (Number(v) || 0); }, 0);
-      pill.textContent = 'Rp ' + formatRupiah(total);
+      const total = Object.values(collectDompetInputMap()).reduce((s, v) => s + (Number(v) || 0), 0);
+      $('dompetModalTotalPill').textContent = 'Rp ' + formatRupiah(total);
     }
-
     function bukaModalDompet() {
       if (isRekapTerkunci()) return;
-      const currentMap = Object.assign({}, rincianDompetAktif);
-      const omzetManual = parseAngka(document.getElementById('omzetInput').value);
-      const sumMap = Object.values(currentMap).reduce(function(s, v) { return s + (Number(v) || 0); }, 0);
-      if (omzetManual > 0 && sumMap === 0) {
-        const firstKey = getOrderedWalletKeys(currentMap)[0] || 'DANA';
-        currentMap[firstKey] = omzetManual;
-      }
-      renderDompetRows(currentMap);
-      const modal = document.getElementById('modalOmzetDompet');
-      if (modal) modal.style.display = 'flex';
+      const map = Object.assign({}, rincianDompetAktif);
+      const omz = parseAngka($('omzetInput').value);
+      const sum = Object.values(map).reduce((s, v) => s + (Number(v) || 0), 0);
+      if (omz > 0 && sum === 0) map[getOrderedWalletKeys(map)[0] || 'DANA'] = omz;
+      renderDompetRows(map);
+      $('modalOmzetDompet').style.display = 'flex';
     }
-
-    function tutupModalDompet() {
-      const modal = document.getElementById('modalOmzetDompet');
-      if (modal) modal.style.display = 'none';
-    }
-
-    function handleNewDompetKeydown(e) {
-      if (e.key === 'Enter' || e.keyCode === 13) {
-        e.preventDefault();
-        tambahDompetBaru();
-      }
-    }
-
+    function tutupModalDompet() { $('modalOmzetDompet').style.display = 'none'; }
     function tambahDompetBaru() {
-      const inp = document.getElementById('newDompetNameInput');
-      if (!inp) return;
-      const cleanName = String(inp.value || '').replace(/\s+/g, ' ').trim().toUpperCase();
-      if (!cleanName) return;
-
-      const currentMap = collectDompetInputMap();
-      if (!defaultWalletList.includes(cleanName)) {
-        defaultWalletList.push(cleanName);
-      }
-      if (currentMap[cleanName] === undefined) {
-        currentMap[cleanName] = 0;
-      }
-      inp.value = '';
-      renderDompetRows(currentMap);
-      rincianDompetAktif = Object.assign({}, currentMap);
-      simpanDraftRekap(true);
-
-      try {
-        google.script.run
-          .withFailureHandler(function() {})
-          .tambahDompetOmzet(cleanName);
-      } catch (e) {}
-    }
-
-    function hapusDompet(walletName) {
-      const cleanName = String(walletName || '').trim().toUpperCase();
-      if (!cleanName) return;
-      const currentMap = collectDompetInputMap();
-      delete currentMap[cleanName];
-      delete rincianDompetAktif[cleanName];
-      delete dompetCeklisAktif[cleanName];
-      defaultWalletList = defaultWalletList.filter(function(w) { return w !== cleanName; });
-      renderDompetRows(currentMap);
-      simpanDraftRekap(true);
-
-      try {
-        google.script.run
-          .withFailureHandler(function() {})
-          .hapusDompetOmzet(cleanName);
-      } catch (e) {}
-    }
-
-    function toggleCeklisDompet(walletName, btnEl) {
-      const cleanName = String(walletName || '').trim().toUpperCase();
-      if (!cleanName) return;
-      const currentMap = collectDompetInputMap();
-      const nextState = !Boolean(dompetCeklisAktif[cleanName]);
-      dompetCeklisAktif[cleanName] = nextState;
-      if (btnEl) {
-        btnEl.classList.toggle('checked', nextState);
-        btnEl.classList.add('saving');
-      }
-      rincianDompetAktif = Object.assign({}, currentMap);
-      simpanDraftRekap(true);
-
-      try {
-        google.script.run
-          .withSuccessHandler(function() {
-            if (btnEl) btnEl.classList.remove('saving');
-          })
-          .withFailureHandler(function() {
-            if (btnEl) btnEl.classList.remove('saving');
-          })
-          .simpanPoinSementara('rincianDompet', JSON.stringify({
-            rincian: rincianDompetAktif,
-            ceklis: dompetCeklisAktif
-          }));
-      } catch (e) {
-        if (btnEl) btnEl.classList.remove('saving');
-      }
-    }
-
-    function simpanDompetOmzet() {
+      const inp = $('newDompetNameInput');
+      const clean = inp.value.replace(/\s+/g, ' ').trim().toUpperCase();
+      if (!clean) return;
       const map = collectDompetInputMap();
-      rincianDompetAktif = map;
-      const total = Object.values(map).reduce(function(sum, v) { return sum + (Number(v) || 0); }, 0);
-      const omzetInput = document.getElementById('omzetInput');
-      if (omzetInput) {
-        omzetInput.value = total > 0 ? formatRupiah(total) : '';
-      }
+      if (!defaultWalletList.includes(clean)) defaultWalletList.push(clean);
+      if (map[clean] === undefined) map[clean] = 0;
+      inp.value = '';
+      rincianDompetAktif = Object.assign({}, map);
+      renderDompetRows(map);
+      simpanDraftOtomatis();
+      google.script.run.withFailureHandler(function() {}).tambahDompetOmzet(clean);
+    }
+    function hapusDompet(w) {
+      const clean = String(w || '').trim().toUpperCase();
+      const map = collectDompetInputMap();
+      delete map[clean]; delete rincianDompetAktif[clean]; delete dompetCeklisAktif[clean];
+      defaultWalletList = defaultWalletList.filter(x => x !== clean);
+      renderDompetRows(map);
+      simpanDraftOtomatis();
+      google.script.run.withFailureHandler(function() {}).hapusDompetOmzet(clean);
+    }
+    function toggleCeklisDompet(w, btn) {
+      const clean = String(w || '').trim().toUpperCase();
+      rincianDompetAktif = collectDompetInputMap();
+      const next = !dompetCeklisAktif[clean];
+      dompetCeklisAktif[clean] = next;
+      if (btn) btn.classList.toggle('checked', next);
+      simpanDraftOtomatis();
+      google.script.run.withFailureHandler(function() {}).simpanPoinSementara('rincianDompet', JSON.stringify({ rincian: rincianDompetAktif, ceklis: dompetCeklisAktif }));
+    }
+    function simpanDompetOmzet() {
+      rincianDompetAktif = collectDompetInputMap();
+      const total = Object.values(rincianDompetAktif).reduce((s, v) => s + (Number(v) || 0), 0);
+      $('omzetInput').value = total > 0 ? formatRupiah(total) : '';
       hitungRumusLabaPreview();
-      simpanDraftRekap(true);
+      simpanDraftOtomatis();
       tutupModalDompet();
     }
 
     function resetInputRekap() {
       if (isRekapTerkunci()) return;
-      editingRekapId = null;
-      editingRekapIsoDate = '';
-      editingRekapTimeSuffix = '00:00:00';
-      rincianDompetAktif = {};
-      dompetCeklisAktif = {};
-      document.getElementById('omzetInput').value = '';
-      document.getElementById('tarikSaldoInput').value = '';
-      hitungRumusLabaPreview();
-      perbaruiStatusKunciRekap();
-      simpanDraftRekap(true);
-      renderRekapLaba();
+      editingRekapId = null; editingRekapIsoDate = ''; editingRekapTimeSuffix = '00:00:00';
+      rincianDompetAktif = {}; dompetCeklisAktif = {};
+      $('omzetInput').value = ''; $('tarikSaldoInput').value = '';
+      hitungRumusLabaPreview(); perbaruiStatusKunciRekap(); simpanDraftOtomatis(); renderRekapLaba();
     }
-
     function mulaiEditRekap(id) {
-      const rkp = (allRekapLaba || []).find(r => String(r.id) === String(id));
+      const rkp = allRekapLaba.find(r => String(r.id) === String(id));
       if (!rkp) return;
-
       editingRekapId = String(rkp.id);
-      const waktuStr = String(rkp.waktu || '').trim();
-      const match = waktuStr.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(.*))?$/);
-      if (match) {
-        editingRekapIsoDate = `${match[3]}-${match[2]}-${match[1]}`;
-        editingRekapTimeSuffix = (match[4] || '00:00:00').trim();
-      } else {
-        editingRekapIsoDate = getTodayISO();
-        editingRekapTimeSuffix = '00:00:00';
-      }
-
-      rincianDompetAktif = (rkp.rincianDompet && typeof rkp.rincianDompet === 'object')
-        ? Object.assign({}, rkp.rincianDompet)
-        : {};
+      const m = String(rkp.waktu || '').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(.*))?$/);
+      editingRekapIsoDate = m ? `${m[3]}-${m[2]}-${m[1]}` : getTodayISO();
+      editingRekapTimeSuffix = m && m[4] ? m[4].trim() : '00:00:00';
+      rincianDompetAktif = (rkp.rincianDompet && typeof rkp.rincianDompet === 'object') ? Object.assign({}, rkp.rincianDompet) : {};
       dompetCeklisAktif = {};
-
-      document.getElementById('tabunganInput').value = Number(rkp.tabungan) > 0 ? formatRupiah(Number(rkp.tabungan)) : '';
-      document.getElementById('omzetInput').value = Number(rkp.omzet) > 0 ? formatRupiah(Number(rkp.omzet)) : '';
-      document.getElementById('tarikSaldoInput').value = Number(rkp.tarikSaldo) > 0 ? formatRupiah(Number(rkp.tarikSaldo)) : '';
-
-      hitungRumusLabaPreview();
-      perbaruiStatusKunciRekap();
-      renderRekapLaba();
+      $('tabunganInput').value = Number(rkp.tabungan) > 0 ? formatRupiah(rkp.tabungan) : '';
+      $('omzetInput').value = Number(rkp.omzet) > 0 ? formatRupiah(rkp.omzet) : '';
+      $('tarikSaldoInput').value = Number(rkp.tarikSaldo) > 0 ? formatRupiah(rkp.tarikSaldo) : '';
+      hitungRumusLabaPreview(); perbaruiStatusKunciRekap(); renderRekapLaba();
     }
 
     function submitRekapLaba(e) {
       e.preventDefault();
       if (isRekapTerkunci()) return;
-      const tabungan = parseAngka(document.getElementById('tabunganInput').value);
-      const omzet = parseAngka(document.getElementById('omzetInput').value);
-      const tarikSaldo = parseAngka(document.getElementById('tarikSaldoInput').value);
-
-      const btn = document.getElementById('btnSimpanRekap');
-      btn.disabled = true;
-      btn.textContent = 'MENYIMPAN...';
-
+      const btn = $('btnSimpanRekap');
+      btn.disabled = true; btn.textContent = 'MENYIMPAN...';
       const payload = {
-        tabungan: tabungan,
-        omzet: omzet,
-        tarikSaldo: tarikSaldo,
+        tabungan: parseAngka($('tabunganInput').value),
+        omzet: parseAngka($('omzetInput').value),
+        tarikSaldo: parseAngka($('tarikSaldoInput').value),
         rincianDompet: Object.assign({}, rincianDompetAktif)
       };
-
       const onDone = function(res) {
-        const wasEditing = Boolean(editingRekapId);
-        editingRekapId = null;
-        editingRekapIsoDate = '';
-        editingRekapTimeSuffix = '00:00:00';
-        rincianDompetAktif = {};
-        dompetCeklisAktif = {};
-
+        const wasEdit = Boolean(editingRekapId);
+        editingRekapId = null; editingRekapIsoDate = ''; editingRekapTimeSuffix = '00:00:00';
+        rincianDompetAktif = {}; dompetCeklisAktif = {};
         if (res && res.rekapLaba) allRekapLaba = res.rekapLaba;
         if (res && res.modalAwal) modalAwalNilai = Number(res.modalAwal) || 1000000;
         if (res && Array.isArray(res.wallets)) defaultWalletList = res.wallets;
-
-        document.getElementById('omzetInput').value = '';
-        document.getElementById('tarikSaldoInput').value = '';
-        if (!wasEditing) {
-          bersihkanDraftTersimpan();
-        }
-        hitungRumusLabaPreview();
-        perbaruiStatusKunciRekap();
-        renderRekapLaba();
+        $('omzetInput').value = ''; $('tarikSaldoInput').value = '';
+        if (!wasEdit) try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+        hitungRumusLabaPreview(); perbaruiStatusKunciRekap(); renderRekapLaba();
       };
-
-      const onErr = function() {
-        perbaruiStatusKunciRekap();
-      };
-
       if (editingRekapId) {
         payload.id = editingRekapId;
-        if (editingRekapIsoDate) {
-          payload.waktu = `${isoToIndoDate(editingRekapIsoDate)} ${editingRekapTimeSuffix}`;
-        }
-        google.script.run
-          .withSuccessHandler(onDone)
-          .withFailureHandler(onErr)
-          .editRekapLaba(payload);
+        if (editingRekapIsoDate) payload.waktu = `${isoToIndoDate(editingRekapIsoDate)} ${editingRekapTimeSuffix}`;
+        google.script.run.withSuccessHandler(onDone).withFailureHandler(perbaruiStatusKunciRekap).editRekapLaba(payload);
       } else {
-        google.script.run
-          .withSuccessHandler(onDone)
-          .withFailureHandler(onErr)
-          .simpanRekapLaba(payload);
+        google.script.run.withSuccessHandler(onDone).withFailureHandler(perbaruiStatusKunciRekap).simpanRekapLaba(payload);
       }
     }
 
     function renderRekapLaba() {
-      const todayParts = getTodayString().split('/');
-      const currentMonth = todayParts[1];
-      const currentYear = todayParts[2];
-      const monthSuffix = `/${currentMonth}/${currentYear}`;
-      const yearSuffix = `/${currentYear}`;
-
-      let untungBulanan = 0;
-      let untungTahunan = 0;
-
-      (allRekapLaba || []).forEach(r => {
-        const w = String(r.waktu || '');
-        const u = Number(r.untung) || 0;
-        if (w.includes(monthSuffix)) untungBulanan += u;
-        if (w.includes(yearSuffix)) untungTahunan += u;
-      });
-
-      const elBulan = document.getElementById('sumUntungBulanan');
-      const elTahun = document.getElementById('sumUntungTahunan');
-      if (elBulan) {
-        elBulan.textContent = 'Rp ' + formatRupiah(untungBulanan);
-        elBulan.classList.toggle('loss', untungBulanan < 0);
+      const p = getTodayString().split('/');
+      const mSuffix = `/${p[1]}/${p[2]}`, ySuffix = `/${p[2]}`;
+      let uBulan = 0, uTahun = 0;
+      const monthly = [];
+      for (let i = 0; i < allRekapLaba.length; i++) {
+        const r = allRekapLaba[i];
+        const w = String(r.waktu || ''), u = Number(r.untung) || 0;
+        if (w.includes(mSuffix)) { uBulan += u; monthly.push(r); }
+        if (w.includes(ySuffix)) uTahun += u;
       }
-      if (elTahun) {
-        elTahun.textContent = 'Rp ' + formatRupiah(untungTahunan);
-        elTahun.classList.toggle('loss', untungTahunan < 0);
-      }
+      monthly.reverse();
 
+      const elB = $('sumUntungBulanan'), elT = $('sumUntungTahunan');
+      elB.textContent = 'Rp ' + formatRupiah(uBulan); elB.classList.toggle('loss', uBulan < 0);
+      elT.textContent = 'Rp ' + formatRupiah(uTahun); elT.classList.toggle('loss', uTahun < 0);
       hitungRumusLabaPreview();
 
-      const listEl = document.getElementById('rekapListContainer');
-      const titleEl = document.getElementById('rekapTitleLabel');
-      const badgeEl = document.getElementById('jumlahRekapBadge');
+      const namaBulan = BULAN[(parseInt(p[1], 10) || 1) - 1];
+      $('rekapTitleLabel').textContent = `Riwayat Laba ${namaBulan}`;
+      $('jumlahRekapBadge').textContent = `${monthly.length} Hari`;
 
-      const monthIdx = parseInt(currentMonth, 10) - 1;
-      const namaBulan = BULAN_INDO[monthIdx] || currentMonth;
-      const monthlyRows = (allRekapLaba || [])
-        .filter(r => String(r.waktu || '').includes(monthSuffix))
-        .slice()
-        .reverse();
-
-      if (titleEl) titleEl.textContent = `Riwayat Laba ${namaBulan}`;
-      if (badgeEl) badgeEl.textContent = `${monthlyRows.length} Hari`;
-
-      if (!listEl) return;
-      if (monthlyRows.length === 0) {
-        listEl.innerHTML = `<div class="empty-state">Belum ada data rekap laba pada bulan ${escapeHtml(namaBulan)} ${escapeHtml(currentYear)}</div>`;
-        perbaruiStatusKunciRekap();
-        return;
+      const listEl = $('rekapListContainer');
+      if (!monthly.length) {
+        listEl.innerHTML = `<div class="empty-state">Belum ada data rekap laba pada bulan ${namaBulan} ${p[2]}</div>`;
+        return perbaruiStatusKunciRekap();
       }
-
-      listEl.innerHTML = monthlyRows.map(r => {
+      listEl.innerHTML = monthly.map(r => {
         const u = Number(r.untung) || 0;
-        const isEditingRow = editingRekapId && String(editingRekapId) === String(r.id);
-        const wStr = String(r.waktu || '').trim();
-        const tglMatch = wStr.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
-        const tanggalAngka = tglMatch ? String(parseInt(tglMatch[1], 10)) : wStr;
-        return `
-          <div class="trx-item">
-            <span class="rekap-date-box">${escapeHtml(tanggalAngka)}</span>
-            <div class="trx-left">
-              <div class="rekap-stacked-lines">
-                <div class="rekap-stack-row">Saldo Rp ${formatRupiah(r.saldo)}</div>
-                <div class="rekap-stack-row">Omzet Rp ${formatRupiah(r.omzet)}</div>
-              </div>
-            </div>
-            <div class="trx-right">
-              <div class="trx-profit ${u < 0 ? 'loss' : ''}">Rp ${formatRupiah(u)}</div>
-              <button type="button" class="btn-edit-rekap ${isEditingRow ? 'editing' : ''}" onclick="mulaiEditRekap('${r.id}')">${isEditingRow ? 'Mengedit' : 'Edit'}</button>
-              <button type="button" class="btn-del" onclick="bukaModalHapusRekap('${r.id}')">Hapus</button>
-            </div>
-          </div>
-        `;
+        const isEd = editingRekapId && String(editingRekapId) === String(r.id);
+        const m = String(r.waktu || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+        const tgl = m ? String(parseInt(m[1], 10)) : String(r.waktu || '');
+        return `<div class="trx-item"><span class="rekap-date-box">${escapeHtml(tgl)}</span><div class="trx-left"><div class="rekap-stacked-lines"><div class="rekap-stack-row">Saldo Rp ${formatRupiah(r.saldo)}</div><div class="rekap-stack-row">Omzet Rp ${formatRupiah(r.omzet)}</div></div></div><div class="trx-right"><div class="trx-profit ${u<0?'loss':''}">Rp ${formatRupiah(u)}</div><button type="button" class="btn-edit-rekap ${isEd?'editing':''}" onclick="mulaiEditRekap('${r.id}')">${isEd?'Mengedit':'Edit'}</button><button type="button" class="btn-del" onclick="bukaModalHapusRekap('${r.id}')">Hapus</button></div></div>`;
       }).join('');
       perbaruiStatusKunciRekap();
     }
 
     function bukaModalHapus(id) {
-      deleteTargetId = id;
-      deleteTargetType = 'trx';
+      deleteTargetId = id; deleteTargetType = 'trx';
       const item = allTransactions.find(t => String(t.id) === String(id));
-      document.getElementById('modalHapusTitle').textContent = 'Yakin menghapus transaksi ini ?';
-      document.getElementById('detailHapusInfo').textContent = item
-        ? `${item.jenis} - ${item.aplikasi} - Rp ${formatRupiah(item.nominal)} (${item.waktu})`
-        : 'Data terpilih';
-      document.getElementById('modalHapus').style.display = 'flex';
+      $('modalHapusTitle').textContent = 'Yakin menghapus transaksi ini ?';
+      $('detailHapusInfo').textContent = item ? `${item.jenis} - ${item.aplikasi} - Rp ${formatRupiah(item.nominal)} (${item.waktu})` : 'Data terpilih';
+      $('modalHapus').style.display = 'flex';
     }
-
     function bukaModalHapusRekap(id) {
-      deleteTargetId = id;
-      deleteTargetType = 'rekap';
-      const item = (allRekapLaba || []).find(r => String(r.id) === String(id));
-      document.getElementById('modalHapusTitle').textContent = 'Yakin menghapus rekap laba ini ?';
-      document.getElementById('detailHapusInfo').textContent = item
-        ? `Saldo Rp ${formatRupiah(item.saldo)} • Untung Rp ${formatRupiah(item.untung)} (${item.waktu})`
-        : 'Data rekap terpilih';
-      document.getElementById('modalHapus').style.display = 'flex';
+      deleteTargetId = id; deleteTargetType = 'rekap';
+      const item = allRekapLaba.find(r => String(r.id) === String(id));
+      $('modalHapusTitle').textContent = 'Yakin menghapus rekap laba ini ?';
+      $('detailHapusInfo').textContent = item ? `Saldo Rp ${formatRupiah(item.saldo)} • Untung Rp ${formatRupiah(item.untung)} (${item.waktu})` : 'Data rekap terpilih';
+      $('modalHapus').style.display = 'flex';
     }
-
-    function tutupModalHapus() {
-      deleteTargetId = null;
-      deleteTargetType = 'trx';
-      document.getElementById('modalHapus').style.display = 'none';
-    }
-
+    function tutupModalHapus() { deleteTargetId = null; $('modalHapus').style.display = 'none'; }
     function eksekusiHapus() {
       if (!deleteTargetId) return;
-      const btn = document.getElementById('btnKonfirmasiHapus');
-      btn.disabled = true;
-      btn.textContent = 'Menghapus...';
-
-      const targetId = deleteTargetId;
-      const targetType = deleteTargetType;
-
-      if (targetType === 'rekap') {
-        google.script.run
-          .withSuccessHandler(function(res) {
-            btn.disabled = false;
-            btn.textContent = 'Ya, Hapus';
-            if (editingRekapId && String(editingRekapId) === String(targetId)) {
-              editingRekapId = null;
-              editingRekapIsoDate = '';
-              editingRekapTimeSuffix = '00:00:00';
-            }
-            allRekapLaba = (res && res.rekapLaba) || [];
-            if (res && res.modalAwal) modalAwalNilai = Number(res.modalAwal) || 1000000;
-            renderRekapLaba();
-            tutupModalHapus();
-          })
-          .withFailureHandler(function() {
-            btn.disabled = false;
-            btn.textContent = 'Ya, Hapus';
-          })
-          .hapusRekapLaba(targetId);
+      const btn = $('btnKonfirmasiHapus'), tid = deleteTargetId, ttype = deleteTargetType;
+      btn.disabled = true; btn.textContent = 'Menghapus...';
+      if (ttype === 'rekap') {
+        google.script.run.withSuccessHandler(function(res) {
+          btn.disabled = false; btn.textContent = 'Ya, Hapus';
+          if (editingRekapId === String(tid)) { editingRekapId = null; editingRekapIsoDate = ''; }
+          allRekapLaba = (res && res.rekapLaba) || [];
+          if (res && res.modalAwal) modalAwalNilai = Number(res.modalAwal) || 1000000;
+          renderRekapLaba(); tutupModalHapus();
+        }).withFailureHandler(function() { btn.disabled = false; btn.textContent = 'Ya, Hapus'; }).hapusRekapLaba(tid);
       } else {
-        google.script.run
-          .withSuccessHandler(function(res) {
-            btn.disabled = false;
-            btn.textContent = 'Ya, Hapus';
-            allTransactions = (res && res.transactions) || [];
-            renderTransaksi();
-            tutupModalHapus();
-          })
-          .withFailureHandler(function() {
-            btn.disabled = false;
-            btn.textContent = 'Ya, Hapus';
-          })
-          .hapusTransaksi(targetId);
+        google.script.run.withSuccessHandler(function(res) {
+          btn.disabled = false; btn.textContent = 'Ya, Hapus';
+          if (res && res.transactions) allTransactions = res.transactions;
+          else allTransactions = allTransactions.filter(t => String(t.id) !== String(tid));
+          cachedCustomerNames = null;
+          renderTransaksi(); tutupModalHapus();
+        }).withFailureHandler(function() { btn.disabled = false; btn.textContent = 'Ya, Hapus'; }).hapusTransaksi(tid);
       }
     }
 
-    function escapeHtml(text) {
-      return String(text || '')
-        .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+    function escapeHtml(t) {
+      return String(t || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     }
 
-    window.addEventListener('resize', deteksiDanTerapkanUkuranPerangkat);
-    window.addEventListener('orientationchange', function() {
-      setTimeout(deteksiDanTerapkanUkuranPerangkat, 120);
-    });
-    window.addEventListener('beforeunload', function() {
-      simpanDraftOtomatis(true);
-    });
-    document.addEventListener('visibilitychange', function() {
-      if (document.visibilityState === 'hidden') {
-        simpanDraftOtomatis(true);
-      }
-    });
-
+    window.addEventListener('resize', terapkanSkalaLayar);
     window.onload = function() {
-      deteksiDanTerapkanUkuranPerangkat();
+      terapkanSkalaLayar();
       setTanggalValue(getTodayISO());
-      pulihkanDraftTersimpan(null);
+      terapkanDraft(bacaDraftLokal());
       perbaruiKeuntungan();
       hitungRumusLabaPreview();
-      google.script.run
-        .withSuccessHandler(function(res) {
-          if (!res) return;
-          populateApps(res.apps || []);
-          allTransactions = res.transactions || [];
-          if (res.modalAwal) modalAwalNilai = Number(res.modalAwal) || 1000000;
-          allRekapLaba = res.rekapLaba || [];
-          if (Array.isArray(res.wallets) && res.wallets.length > 0) {
-            defaultWalletList = res.wallets;
-          }
-          if (!getRekapHariIniItem() && !editingRekapId && allRekapLaba.length > 0) {
-            const tabEl = document.getElementById('tabunganInput');
-            if (tabEl && !tabEl.value) {
-              const prevTab = Number(allRekapLaba[allRekapLaba.length - 1].tabungan) || 0;
-              if (prevTab > 0) {
-                tabEl.value = formatRupiah(prevTab);
-              }
-            }
-          }
-          pulihkanDraftTersimpan(res.draft || null);
-          renderTransaksi();
-          renderRekapLaba();
-        })
-        .getInitialData();
+      google.script.run.withSuccessHandler(function(res) {
+        if (!res) return;
+        populateApps(res.apps || []);
+        allTransactions = res.transactions || [];
+        cachedCustomerNames = null;
+        if (res.modalAwal) modalAwalNilai = Number(res.modalAwal) || 1000000;
+        allRekapLaba = res.rekapLaba || [];
+        if (Array.isArray(res.wallets) && res.wallets.length) defaultWalletList = res.wallets;
+        if (!getRekapHariIniItem() && !editingRekapId && allRekapLaba.length) {
+          const prevTab = Number(allRekapLaba[allRekapLaba.length - 1].tabungan) || 0;
+          if (!$('tabunganInput').value && prevTab > 0) $('tabunganInput').value = formatRupiah(prevTab);
+        }
+        terapkanDraft(bacaDraftLokal());
+        renderTransaksi();
+        renderRekapLaba();
+      }).getInitialData();
     };
   </script>
 </body>
