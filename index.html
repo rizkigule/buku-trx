@@ -101,8 +101,12 @@
     .input-laba-nom.tabungan-inp{border-color:#fcd34d!important;background:#fffbeb!important;color:#92400e!important}
     /* Inline Rincian Omzet */
     .inline-omzet-box{background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:8px;padding:6px 7px;margin-bottom:7px}
-    .inline-omzet-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
-    .inline-omzet-title{font-size:calc(.75rem * var(--ui-scale));font-weight:900;color:var(--blue-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .inline-omzet-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;cursor:pointer;user-select:none}
+    .inline-omzet-box.collapsed .inline-omzet-head{margin-bottom:0}
+    .inline-omzet-box.collapsed .inline-dompet-grid,.inline-omzet-box.collapsed .inline-add-bar{display:none!important}
+    .inline-omzet-title-btn{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1;font-size:calc(.78rem * var(--ui-scale));font-weight:900;color:var(--blue-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .inline-omzet-caret{font-size:.66rem;transition:transform .15s;display:inline-block;flex-shrink:0}
+    .inline-omzet-box.collapsed .inline-omzet-caret{transform:rotate(-90deg)}
     .inline-omzet-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
     .btn-inline-copy,.btn-inline-add{height:22px;padding:0 7px;border-radius:5px;border:1px solid #93c5fd;background:#fff;color:var(--blue-dark);font-size:calc(.68rem * var(--ui-scale));font-weight:900;cursor:pointer;white-space:nowrap}
     .btn-inline-copy:active,.btn-inline-add:active{background:#dbeafe}
@@ -276,10 +280,10 @@
             </div>
           </div>
 
-          <div class="inline-omzet-box">
-            <div class="inline-omzet-head">
-              <span class="inline-omzet-title" id="inlineOmzetTotalLabel">Omzet: Rp 0</span>
-              <div class="inline-omzet-actions">
+          <div class="inline-omzet-box collapsed" id="inlineOmzetBox">
+            <div class="inline-omzet-head" onclick="toggleRincianDompet()">
+              <span class="inline-omzet-title-btn"><span class="inline-omzet-caret" id="inlineOmzetCaret">&#9660;</span><span id="inlineOmzetTotalLabel">Omzet: Rp 0</span></span>
+              <div class="inline-omzet-actions" onclick="event.stopPropagation()">
                 <button type="button" class="btn-inline-copy" id="btnSalinKemarin" onclick="salinOmzetKemarin()">Salin Kemarin</button>
                 <button type="button" class="btn-inline-add" id="btnToggleTambahDompet" onclick="toggleBarTambahDompet()">+ Dompet</button>
               </div>
@@ -860,10 +864,19 @@
       simpanDraftOtomatis();
     }
 
+    function toggleRincianDompet(forceOpen) {
+      const box = $('inlineOmzetBox');
+      if (!box) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : box.classList.contains('collapsed');
+      box.classList.toggle('collapsed', !shouldOpen);
+      if (!shouldOpen) $('inlineAddBar').classList.remove('open');
+    }
+
     function toggleBarTambahDompet(forceState) {
       if (isRekapTerkunci()) return;
       const bar = $('inlineAddBar');
       const next = typeof forceState === 'boolean' ? forceState : !bar.classList.contains('open');
+      if (next) toggleRincianDompet(true);
       bar.classList.toggle('open', next);
       if (next) setTimeout(() => $('newDompetNameInput').focus(), 20);
     }
@@ -968,6 +981,7 @@
       editingRekapId = null; editingRekapIsoDate = ''; editingRekapTimeSuffix = '00:00:00';
       rincianDompetAktif = {}; dompetCeklisAktif = {};
       $('tarikSaldoInput').value = '';
+      toggleRincianDompet(false);
       renderInlineDompetGrid();
       hitungRumusLabaPreview();
       perbaruiStatusKunciRekap();
@@ -991,6 +1005,7 @@
       dompetCeklisAktif = {};
       $('tabunganInput').value = Number(rkp.tabungan) > 0 ? formatRupiah(rkp.tabungan) : '';
       $('tarikSaldoInput').value = Number(rkp.tarikSaldo) > 0 ? formatRupiah(rkp.tarikSaldo) : '';
+      toggleRincianDompet(true);
       hitungRumusLabaPreview();
       perbaruiStatusKunciRekap();
       renderRekapLaba();
@@ -1023,6 +1038,7 @@
           simpanCacheWallets(defaultWalletList);
         }
         $('tarikSaldoInput').value = '';
+        toggleRincianDompet(false);
         if (!wasEdit) simpanDraftOtomatis();
         hitungRumusLabaPreview();
         perbaruiStatusKunciRekap();
