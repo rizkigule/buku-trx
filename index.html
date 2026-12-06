@@ -86,7 +86,7 @@
     .btn-edit-rekap{background:#dbeafe;color:var(--blue-dark)}
     .btn-edit-rekap.editing{background:#fef3c7;color:#92400e}
     .card.rekap-locked{background:#f8fafc;border:1.5px solid #cbd5e1}
-    .input-laba-nom.locked-field,.inline-dompet-inp.locked-field,.inline-add-dompet-inp:disabled,.btn-inline-add:disabled,.btn-inline-copy:disabled,.btn-inline-del:disabled,.btn-inline-check:disabled{opacity:.6;cursor:not-allowed!important}
+    .input-laba-nom.locked-field,.inline-add-dompet-inp:disabled,.btn-inline-add:disabled,.btn-inline-del:disabled{opacity:.6;cursor:not-allowed!important}
     .btn-submit.locked-btn{background:#94a3b8!important;cursor:not-allowed;opacity:.9}
     .btn-submit.edit-mode-btn{background:linear-gradient(135deg,#d97706,#b45309)!important}
     .rekap-lock-banner{display:none;margin-bottom:6px;padding:5px 8px;border-radius:6px;background:#eff6ff;border:1px solid #bfdbfe;color:var(--blue-dark);font-size:calc(.73rem * var(--ui-scale));text-align:center}
@@ -111,21 +111,14 @@
     .btn-inline-copy,.btn-inline-add{height:22px;padding:0 7px;border-radius:5px;border:1px solid #93c5fd;background:#fff;color:var(--blue-dark);font-size:calc(.68rem * var(--ui-scale));font-weight:900;cursor:pointer;white-space:nowrap}
     .btn-inline-copy:active,.btn-inline-add:active{background:#dbeafe}
     .inline-dompet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-    .inline-dompet-cell{display:flex;flex-direction:column;justify-content:center;background:#fff;border:1.5px solid #93c5fd;border-radius:6px;padding:3px 5px 2px;gap:1px;min-width:0;transition:background-color .15s,border-color .15s}
-    .inline-dompet-cell.checked-cell{border-color:#16a34a;background:#dcfce7}
-    .inline-dompet-top{display:flex;align-items:center;justify-content:space-between;gap:3px;min-width:0;width:100%;min-height:18px}
-    .inline-dompet-lbl{font-size:calc(.66rem * var(--ui-scale));font-weight:900;color:var(--blue-dark);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .inline-dompet-cell.checked-cell .inline-dompet-lbl{color:#15803d}
-    .inline-dompet-bottom{display:flex;align-items:center;gap:4px;min-width:0;width:100%;border-top:1px dashed #e2e8f0;padding-top:2px}
-    .inline-dompet-cell.checked-cell .inline-dompet-bottom{border-top-color:#86efac}
-    .inline-dompet-inp{flex:1;width:100%;min-width:0;height:22px!important;border:none!important;border-radius:0!important;background:transparent!important;text-align:right;font-size:calc(.88rem * var(--ui-scale))!important;font-weight:900!important;padding:0!important;color:var(--text)}
-    .btn-inline-check,.btn-inline-del{width:18px;height:18px;border-radius:4px;border:none;font-size:.64rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-    .btn-inline-check{background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1}
-    .btn-inline-check.checked{background:#16a34a;border-color:#15803d;color:#fff}
-    .btn-inline-del{background:#fee2e2;color:var(--red)}
-    .inline-add-bar{display:none;grid-template-columns:1fr auto auto;gap:4px;margin-top:5px}
+    .inline-dompet-cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:1.5px solid #93c5fd;border-radius:6px;padding:4px 22px 4px 6px;gap:2px;min-width:0;text-align:center}
+    .inline-dompet-lbl{width:100%;font-size:calc(.68rem * var(--ui-scale));font-weight:900;color:var(--blue-dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+    .inline-dompet-val{width:100%;font-size:calc(.88rem * var(--ui-scale));font-weight:900;color:var(--text);border-top:1px dashed #e2e8f0;padding-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+    .btn-inline-del{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:4px;border:none;font-size:.66rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:#fee2e2;color:var(--red)}
+    .inline-add-bar{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto auto;gap:4px;margin-top:5px;align-items:center}
     .inline-add-bar.open{display:grid}
-    .inline-add-dompet-inp{height:26px!important;font-size:.76rem!important;text-transform:uppercase;background:#fff!important}
+    .inline-add-dompet-sel{height:26px!important;font-size:.74rem!important;font-weight:900!important;background-color:#fff!important;padding:0 16px 0 6px!important;text-align:center;text-align-last:center}
+    .inline-add-dompet-inp{height:26px!important;font-size:.82rem!important;font-weight:900!important;text-align:right;background:#fff!important;padding:0 6px!important;caret-color:var(--blue)}
     .laba-calc-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:6px 10px;margin-bottom:7px;flex-wrap:wrap}
     .laba-calc-bar.loss{background:#fef2f2;border-color:#fca5a5}
     .laba-calc-item,.laba-calc-untung{font-size:calc(.83rem * var(--ui-scale));font-weight:900;color:#334155;white-space:nowrap}
@@ -284,14 +277,14 @@
             <div class="inline-omzet-head" onclick="toggleRincianDompet()">
               <span class="inline-omzet-title-btn"><span class="inline-omzet-caret" id="inlineOmzetCaret">&#9660;</span><span id="inlineOmzetTotalLabel">Omzet Rp 0</span></span>
               <div class="inline-omzet-actions" onclick="event.stopPropagation()">
-                <button type="button" class="btn-inline-copy" id="btnSalinKemarin" onclick="salinOmzetKemarin()">Salin Kemarin</button>
                 <button type="button" class="btn-inline-add" id="btnToggleTambahDompet" onclick="toggleBarTambahDompet()">+ Dompet</button>
               </div>
             </div>
             <div class="inline-dompet-grid" id="inlineDompetGrid"></div>
             <div class="inline-add-bar" id="inlineAddBar">
-              <input type="text" id="newDompetNameInput" class="inline-add-dompet-inp" placeholder="Nama Dompet (cth: OVO)" maxlength="16" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();tambahDompetBaru();}">
-              <button type="button" class="btn-inline-add" onclick="tambahDompetBaru()">Tambah</button>
+              <select id="newDompetSelect" class="inline-add-dompet-sel" onchange="handlePilihDompetDropdown()"></select>
+              <input type="text" id="newDompetNominalInput" class="inline-add-dompet-inp" inputmode="numeric" placeholder="0" autocomplete="off" oninput="formatInputRibuanRight(this)" onfocus="letakkanKursorKanan(this)" onclick="letakkanKursorKanan(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();tambahDompetBaru();}">
+              <button type="button" class="btn-inline-add" id="btnSimpanDompetBaru" onclick="tambahDompetBaru()">Simpan</button>
               <button type="button" class="btn-inline-copy" onclick="toggleBarTambahDompet(false)">Batal</button>
             </div>
           </div>
@@ -394,7 +387,7 @@
     let deleteTargetId = null, deleteTargetType = 'trx';
     let calViewYear = new Date().getFullYear(), calViewMonth = new Date().getMonth(), activeCalTarget = 'trx';
     let defaultWalletList = DEFAULT_WALLETS.slice();
-    let rincianDompetAktif = {}, dompetCeklisAktif = {};
+    let rincianDompetAktif = {};
     let editingRekapId = null, editingRekapIsoDate = '', editingRekapTimeSuffix = '00:00:00';
     let isRestoringDraft = false, searchDebounceTimer = null, cachedCustomerNames = null;
     const $ = function(id) { return document.getElementById(id); };
@@ -487,8 +480,7 @@
           rekap: {
             tabungan: $('tabunganInput').value || '',
             tarikSaldo: $('tarikSaldoInput').value || '',
-            rincianDompet: Object.assign({}, rincianDompetAktif),
-            ceklisDompet: Object.assign({}, dompetCeklisAktif)
+            rincianDompet: Object.assign({}, rincianDompetAktif)
           }
         }));
       } catch (e) {}
@@ -508,8 +500,14 @@
         const r = d.rekap || {};
         if (!getRekapHariIniItem() && !editingRekapId) {
           if (r.tabungan) $('tabunganInput').value = r.tabungan;
-          if (r.rincianDompet && typeof r.rincianDompet === 'object') rincianDompetAktif = Object.assign({}, r.rincianDompet);
-          if (r.ceklisDompet && typeof r.ceklisDompet === 'object') dompetCeklisAktif = Object.assign({}, r.ceklisDompet);
+          if (r.rincianDompet && typeof r.rincianDompet === 'object') {
+            const cleanMap = {};
+            Object.keys(r.rincianDompet).forEach(k => {
+              const v = Number(r.rincianDompet[k]) || 0;
+              if (v > 0) cleanMap[String(k).trim().toUpperCase()] = v;
+            });
+            rincianDompetAktif = cleanMap;
+          }
           if (r.tarikSaldo) $('tarikSaldoInput').value = r.tarikSaldo;
         }
         renderInlineDompetGrid();
@@ -798,69 +796,96 @@
     }
     function isRekapTerkunci() { return Boolean(getRekapHariIniItem()) && !editingRekapId; }
 
-    function getOrderedWalletKeys(mapObj) {
+    function getSheetWalletOptions() {
       const seen = new Set(), out = [];
-      defaultWalletList.concat(Object.keys(mapObj || {})).forEach(w => {
+      const fromSheet = Array.isArray(defaultWalletList) && defaultWalletList.length ? defaultWalletList : DEFAULT_WALLETS;
+      fromSheet.forEach(w => {
         const c = String(w || '').trim().toUpperCase();
         if (c && !seen.has(c)) { seen.add(c); out.push(c); }
       });
       return out;
     }
 
+    function getOrderedActiveWallets() {
+      const seen = new Set(), out = [];
+      const sheetList = getSheetWalletOptions();
+      sheetList.concat(Object.keys(rincianDompetAktif || {})).forEach(w => {
+        const c = String(w || '').trim().toUpperCase();
+        if (c && !seen.has(c) && Object.prototype.hasOwnProperty.call(rincianDompetAktif, c)) {
+          seen.add(c);
+          out.push(c);
+        }
+      });
+      return out;
+    }
+
+    function getAvailableDropdownWallets() {
+      return getSheetWalletOptions().filter(w => !Object.prototype.hasOwnProperty.call(rincianDompetAktif, w));
+    }
+
     function getTotalOmzetAktif() {
       return Object.values(rincianDompetAktif).reduce((s, v) => s + (Number(v) || 0), 0);
     }
 
-    function renderInlineDompetGrid() {
-      const grid = $('inlineDompetGrid');
-      const keys = getOrderedWalletKeys(rincianDompetAktif);
-      const locked = isRekapTerkunci();
-      const canDelete = keys.length > 1;
-      grid.innerHTML = keys.map(w => {
-        const val = Number(rincianDompetAktif[w]) || 0;
-        const safe = escapeHtml(w);
-        const isChecked = Boolean(dompetCeklisAktif[w]);
-        return `<div class="inline-dompet-cell ${isChecked?'checked-cell':''}"><div class="inline-dompet-top"><span class="inline-dompet-lbl" title="${safe}">${safe}</span>${canDelete?`<button type="button" class="btn-inline-del" ${locked?'disabled':''} title="Hapus dompet" onclick="hapusDompet('${safe}')">&times;</button>`:''}</div><div class="inline-dompet-bottom"><input type="text" class="inline-dompet-inp ${locked?'locked-field':''}" data-wallet="${safe}" inputmode="numeric" autocomplete="off" placeholder="0" ${locked?'disabled':''} value="${val>0?formatRupiah(val):''}" oninput="handleInlineDompetInput(this)" onkeydown="tutupKeyboardEnter(event)"><button type="button" class="btn-inline-check ${isChecked?'checked':''}" ${locked?'disabled':''} title="${isChecked?'Sudah fix (klik untuk batal fix)':'Tandai sudah fix'}" onclick="toggleCeklisDompet('${safe}')">&#10003;</button></div></div>`;
-      }).join('');
-      $('inlineOmzetTotalLabel').textContent = 'Omzet Rp ' + formatRupiah(getTotalOmzetAktif());
+    function letakkanKursorKanan(inp) {
+      if (!inp) return;
+      requestAnimationFrame(() => {
+        try {
+          const len = inp.value.length;
+          inp.setSelectionRange(len, len);
+        } catch (e) {}
+      });
     }
 
-    function handleInlineDompetInput(inp) {
+    function formatInputRibuanRight(inp) {
       formatInputRibuan(inp);
-      const w = String(inp.getAttribute('data-wallet') || '').trim().toUpperCase();
-      if (w) {
-        const prevVal = Number(rincianDompetAktif[w]) || 0;
-        const nextVal = parseAngka(inp.value);
-        rincianDompetAktif[w] = nextVal;
-        if (dompetCeklisAktif[w] && prevVal !== nextVal) {
-          dompetCeklisAktif[w] = false;
-          const cell = inp.closest('.inline-dompet-cell');
-          if (cell) {
-            cell.classList.remove('checked-cell');
-            const btnCheck = cell.querySelector('.btn-inline-check');
-            if (btnCheck) {
-              btnCheck.classList.remove('checked');
-              btnCheck.title = 'Tandai sudah fix';
-            }
-          }
-        }
+      letakkanKursorKanan(inp);
+    }
+
+    function populateDropdownDompetTersedia() {
+      const sel = $('newDompetSelect');
+      if (!sel) return;
+      const avail = getAvailableDropdownWallets();
+      if (!avail.length) {
+        sel.innerHTML = '<option value="">Semua Terisi</option>';
+        sel.disabled = true;
+      } else {
+        sel.disabled = false;
+        sel.innerHTML = avail.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
+      }
+    }
+
+    function handlePilihDompetDropdown() {
+      const nomInp = $('newDompetNominalInput');
+      if (nomInp) {
+        nomInp.focus();
+        letakkanKursorKanan(nomInp);
+      }
+    }
+
+    function renderInlineDompetGrid() {
+      const grid = $('inlineDompetGrid');
+      const keys = getOrderedActiveWallets();
+      const locked = isRekapTerkunci();
+      if (!keys.length) {
+        grid.innerHTML = '';
+      } else {
+        grid.innerHTML = keys.map(w => {
+          const val = Number(rincianDompetAktif[w]) || 0;
+          const safe = escapeHtml(w);
+          return `<div class="inline-dompet-cell"><button type="button" class="btn-inline-del" ${locked?'disabled':''} title="Hapus dompet" onclick="hapusDompet('${safe}')">&times;</button><div class="inline-dompet-lbl" title="${safe}">${safe}</div><div class="inline-dompet-val">Rp ${formatRupiah(val)}</div></div>`;
+        }).join('');
       }
       $('inlineOmzetTotalLabel').textContent = 'Omzet Rp ' + formatRupiah(getTotalOmzetAktif());
-      hitungRumusLabaPreview();
-      simpanDraftOtomatis();
+      populateDropdownDompetTersedia();
+      const avail = getAvailableDropdownWallets();
+      const btnAdd = $('btnToggleTambahDompet');
+      if (btnAdd) btnAdd.disabled = locked || !avail.length;
     }
 
     function handleInputRekapLangsung(inp) {
       formatInputRibuan(inp);
       hitungRumusLabaPreview();
-      simpanDraftOtomatis();
-    }
-
-    function toggleCeklisDompet(w) {
-      if (isRekapTerkunci()) return;
-      const clean = String(w || '').trim().toUpperCase();
-      dompetCeklisAktif[clean] = !dompetCeklisAktif[clean];
-      renderInlineDompetGrid();
       simpanDraftOtomatis();
     }
 
@@ -876,25 +901,34 @@
       if (isRekapTerkunci()) return;
       const bar = $('inlineAddBar');
       const next = typeof forceState === 'boolean' ? forceState : !bar.classList.contains('open');
-      if (next) toggleRincianDompet(true);
+      if (next) {
+        populateDropdownDompetTersedia();
+        if (!getAvailableDropdownWallets().length) return;
+        toggleRincianDompet(true);
+      }
       bar.classList.toggle('open', next);
-      if (next) setTimeout(() => $('newDompetNameInput').focus(), 20);
+      if (next) {
+        const nomInp = $('newDompetNominalInput');
+        if (nomInp) nomInp.value = '';
+        setTimeout(() => {
+          if (nomInp) { nomInp.focus(); letakkanKursorKanan(nomInp); }
+        }, 20);
+      }
     }
 
     function tambahDompetBaru() {
       if (isRekapTerkunci()) return;
-      const inp = $('newDompetNameInput');
-      const clean = inp.value.replace(/\s+/g, ' ').trim().toUpperCase();
-      if (!clean) return;
-      if (!defaultWalletList.includes(clean)) {
-        defaultWalletList.push(clean);
-        simpanCacheWallets(defaultWalletList);
-      }
-      if (rincianDompetAktif[clean] === undefined) rincianDompetAktif[clean] = 0;
-      dompetCeklisAktif[clean] = false;
-      inp.value = '';
+      const sel = $('newDompetSelect');
+      const nomInp = $('newDompetNominalInput');
+      const clean = String(sel ? sel.value : '').trim().toUpperCase();
+      if (!clean || Object.prototype.hasOwnProperty.call(rincianDompetAktif, clean)) return;
+      const nominal = parseAngka(nomInp ? nomInp.value : '');
+      rincianDompetAktif[clean] = nominal;
+      if (nomInp) nomInp.value = '';
       toggleBarTambahDompet(false);
+      toggleRincianDompet(true);
       renderInlineDompetGrid();
+      hitungRumusLabaPreview();
       simpanDraftOtomatis();
     }
 
@@ -902,24 +936,6 @@
       if (isRekapTerkunci()) return;
       const clean = String(w || '').trim().toUpperCase();
       delete rincianDompetAktif[clean];
-      delete dompetCeklisAktif[clean];
-      defaultWalletList = defaultWalletList.filter(x => x !== clean);
-      simpanCacheWallets(defaultWalletList);
-      renderInlineDompetGrid();
-      hitungRumusLabaPreview();
-      simpanDraftOtomatis();
-    }
-
-    function salinOmzetKemarin() {
-      if (isRekapTerkunci() || !allRekapLaba.length) return;
-      const prev = allRekapLaba[allRekapLaba.length - 1];
-      if (prev && prev.rincianDompet && typeof prev.rincianDompet === 'object' && Object.keys(prev.rincianDompet).length) {
-        rincianDompetAktif = Object.assign({}, prev.rincianDompet);
-      } else if (prev && Number(prev.omzet) > 0) {
-        const firstKey = getOrderedWalletKeys(rincianDompetAktif)[0] || 'DANA';
-        rincianDompetAktif = { [firstKey]: Number(prev.omzet) };
-      }
-      dompetCeklisAktif = {};
       renderInlineDompetGrid();
       hitungRumusLabaPreview();
       simpanDraftOtomatis();
@@ -927,14 +943,14 @@
 
     function perbaruiStatusKunciRekap() {
       const locked = isRekapTerkunci();
+      const avail = getAvailableDropdownWallets();
       $('rekapFormCard').classList.toggle('rekap-locked', locked);
       ['tabunganInput','tarikSaldoInput'].forEach(id => {
         $(id).disabled = locked;
         $(id).classList.toggle('locked-field', locked);
       });
-      $('btnSalinKemarin').disabled = locked || !allRekapLaba.length;
-      $('btnToggleTambahDompet').disabled = locked;
-      if (locked) $('inlineAddBar').classList.remove('open');
+      $('btnToggleTambahDompet').disabled = locked || !avail.length;
+      if (locked || !avail.length) $('inlineAddBar').classList.remove('open');
 
       const banner = $('rekapLockBanner');
       if (editingRekapId) {
@@ -1010,7 +1026,7 @@
     function resetInputRekap() {
       if (isRekapTerkunci()) return;
       editingRekapId = null; editingRekapIsoDate = ''; editingRekapTimeSuffix = '00:00:00';
-      rincianDompetAktif = {}; dompetCeklisAktif = {};
+      rincianDompetAktif = {};
       $('tarikSaldoInput').value = '';
       toggleRincianDompet(false);
       renderInlineDompetGrid();
@@ -1028,12 +1044,16 @@
       editingRekapIsoDate = m ? `${m[3]}-${m[2]}-${m[1]}` : getTodayISO();
       editingRekapTimeSuffix = m && m[4] ? m[4].trim() : '00:00:00';
       if (rkp.rincianDompet && typeof rkp.rincianDompet === 'object' && Object.keys(rkp.rincianDompet).length) {
-        rincianDompetAktif = Object.assign({}, rkp.rincianDompet);
+        const loadedMap = {};
+        Object.keys(rkp.rincianDompet).forEach(k => {
+          const val = Number(rkp.rincianDompet[k]) || 0;
+          if (val > 0) loadedMap[String(k).trim().toUpperCase()] = val;
+        });
+        rincianDompetAktif = loadedMap;
       } else {
-        const firstKey = getOrderedWalletKeys({})[0] || 'DANA';
+        const firstKey = getSheetWalletOptions()[0] || 'DANA';
         rincianDompetAktif = Number(rkp.omzet) > 0 ? { [firstKey]: Number(rkp.omzet) } : {};
       }
-      dompetCeklisAktif = {};
       $('tabunganInput').value = Number(rkp.tabungan) > 0 ? formatRupiah(rkp.tabungan) : '';
       $('tarikSaldoInput').value = Number(rkp.tarikSaldo) > 0 ? formatRupiah(rkp.tarikSaldo) : '';
       toggleRincianDompet(true);
@@ -1048,7 +1068,7 @@
       const btn = $('btnSimpanRekap');
       btn.disabled = true; btn.textContent = 'MENYIMPAN...';
       const cleanRincian = {};
-      getOrderedWalletKeys(rincianDompetAktif).forEach(w => {
+      getOrderedActiveWallets().forEach(w => {
         cleanRincian[w] = Number(rincianDompetAktif[w]) || 0;
       });
       const payload = {
@@ -1061,7 +1081,7 @@
       const onDone = function(res) {
         const wasEdit = Boolean(editingRekapId);
         editingRekapId = null; editingRekapIsoDate = ''; editingRekapTimeSuffix = '00:00:00';
-        rincianDompetAktif = {}; dompetCeklisAktif = {};
+        rincianDompetAktif = {};
         if (res && res.rekapLaba) allRekapLaba = res.rekapLaba;
         if (res && res.modalAwal) modalAwalNilai = Number(res.modalAwal) || 1000000;
         if (res && Array.isArray(res.wallets) && res.wallets.length) {
