@@ -109,12 +109,12 @@
     .inline-dompet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
     .inline-dompet-cell{display:flex;flex-direction:column;justify-content:center;background:#fff;border:1.5px solid #93c5fd;border-radius:6px;padding:3px 5px 2px;gap:1px;min-width:0;transition:background-color .15s,border-color .15s}
     .inline-dompet-cell.checked-cell{border-color:#16a34a;background:#dcfce7}
-    .inline-dompet-top{display:flex;align-items:center;justify-content:space-between;gap:3px;min-width:0;width:100%}
+    .inline-dompet-top{display:flex;align-items:center;justify-content:space-between;gap:3px;min-width:0;width:100%;min-height:18px}
     .inline-dompet-lbl{font-size:calc(.66rem * var(--ui-scale));font-weight:900;color:var(--blue-dark);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .inline-dompet-cell.checked-cell .inline-dompet-lbl{color:#15803d}
-    .inline-dompet-actions{display:flex;align-items:center;gap:2px;flex-shrink:0}
-    .inline-dompet-inp{width:100%;min-width:0;height:22px!important;border:none!important;border-top:1px dashed #e2e8f0!important;border-radius:0!important;background:transparent!important;text-align:right;font-size:calc(.88rem * var(--ui-scale))!important;font-weight:900!important;padding:1px 1px 0!important;color:var(--text)}
-    .inline-dompet-cell.checked-cell .inline-dompet-inp{border-top-color:#86efac!important}
+    .inline-dompet-bottom{display:flex;align-items:center;gap:4px;min-width:0;width:100%;border-top:1px dashed #e2e8f0;padding-top:2px}
+    .inline-dompet-cell.checked-cell .inline-dompet-bottom{border-top-color:#86efac}
+    .inline-dompet-inp{flex:1;width:100%;min-width:0;height:22px!important;border:none!important;border-radius:0!important;background:transparent!important;text-align:right;font-size:calc(.88rem * var(--ui-scale))!important;font-weight:900!important;padding:0!important;color:var(--text)}
     .btn-inline-check,.btn-inline-del{width:18px;height:18px;border-radius:4px;border:none;font-size:.64rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
     .btn-inline-check{background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1}
     .btn-inline-check.checked{background:#16a34a;border-color:#15803d;color:#fff}
@@ -816,7 +816,7 @@
         const val = Number(rincianDompetAktif[w]) || 0;
         const safe = escapeHtml(w);
         const isChecked = Boolean(dompetCeklisAktif[w]);
-        return `<div class="inline-dompet-cell ${isChecked?'checked-cell':''}"><div class="inline-dompet-top"><span class="inline-dompet-lbl" title="${safe}">${safe}</span><div class="inline-dompet-actions"><button type="button" class="btn-inline-check ${isChecked?'checked':''}" ${locked?'disabled':''} title="${isChecked?'Sudah fix (klik untuk batal fix)':'Tandai sudah fix'}" onclick="toggleCeklisDompet('${safe}')">&#10003;</button>${canDelete?`<button type="button" class="btn-inline-del" ${locked?'disabled':''} title="Hapus dompet" onclick="hapusDompet('${safe}')">&times;</button>`:''}</div></div><input type="text" class="inline-dompet-inp ${locked?'locked-field':''}" data-wallet="${safe}" inputmode="numeric" autocomplete="off" placeholder="0" ${locked?'disabled':''} value="${val>0?formatRupiah(val):''}" oninput="handleInlineDompetInput(this)" onkeydown="tutupKeyboardEnter(event)"></div>`;
+        return `<div class="inline-dompet-cell ${isChecked?'checked-cell':''}"><div class="inline-dompet-top"><span class="inline-dompet-lbl" title="${safe}">${safe}</span>${canDelete?`<button type="button" class="btn-inline-del" ${locked?'disabled':''} title="Hapus dompet" onclick="hapusDompet('${safe}')">&times;</button>`:''}</div><div class="inline-dompet-bottom"><input type="text" class="inline-dompet-inp ${locked?'locked-field':''}" data-wallet="${safe}" inputmode="numeric" autocomplete="off" placeholder="0" ${locked?'disabled':''} value="${val>0?formatRupiah(val):''}" oninput="handleInlineDompetInput(this)" onkeydown="tutupKeyboardEnter(event)"><button type="button" class="btn-inline-check ${isChecked?'checked':''}" ${locked?'disabled':''} title="${isChecked?'Sudah fix (klik untuk batal fix)':'Tandai sudah fix'}" onclick="toggleCeklisDompet('${safe}')">&#10003;</button></div></div>`;
       }).join('');
       $('inlineOmzetTotalLabel').textContent = 'Omzet: Rp ' + formatRupiah(getTotalOmzetAktif());
     }
