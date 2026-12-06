@@ -587,7 +587,7 @@
       renderKalenderGrid();
     }
     function pilihTanggalKalender(iso) {
-      if (activeCalTarget === 'rekap' && editingRekapId) { editingRekapIsoDate = iso; perbaruiStatusKunciRekap(); }
+      if (activeCalTarget === 'rekap' && editingRekapId) { editingRekapIsoDate = iso; hitungRumusLabaPreview(); perbaruiStatusKunciRekap(); }
       else setTanggalValue(iso);
       tutupKalenderPop();
     }
@@ -956,10 +956,41 @@
       renderInlineDompetGrid();
     }
 
+    function parseRekapSortKey(waktuStr) {
+      const s = String(waktuStr || '').trim();
+      const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (!m) return '';
+      return `${m[3]}-${m[2]}-${m[1]} ${m[4]||'00'}:${m[5]||'00'}:${m[6]||'00'}`;
+    }
+
+    function getRekapAcuanSaldo() {
+      if (!allRekapLaba.length) return null;
+      if (!editingRekapId) return allRekapLaba[allRekapLaba.length - 1];
+
+      const editedIdx = allRekapLaba.findIndex(r => String(r.id) === String(editingRekapId));
+      const targetIso = editingRekapIsoDate || (editedIdx > -1 ? parseRekapSortKey(allRekapLaba[editedIdx].waktu).slice(0, 10) : getTodayISO());
+      const targetKey = `${targetIso} 00:00:00`;
+
+      let bestPrev = null;
+      let bestKey = '';
+      for (let i = 0; i < allRekapLaba.length; i++) {
+        const r = allRekapLaba[i];
+        if (String(r.id) === String(editingRekapId)) continue;
+        const k = parseRekapSortKey(r.waktu);
+        if (k && k < targetKey && k >= bestKey) {
+          bestKey = k;
+          bestPrev = r;
+        }
+      }
+      if (bestPrev) return bestPrev;
+      if (editedIdx > 0) return allRekapLaba[editedIdx - 1];
+      return null;
+    }
+
     function getSaldoOtomatis(tabVal) {
       const tab = Number(tabVal) || 0;
-      if (!allRekapLaba.length) return (Number(modalAwalNilai) || 1000000) + tab;
-      const prev = allRekapLaba[allRekapLaba.length - 1];
+      const prev = getRekapAcuanSaldo();
+      if (!prev) return (Number(modalAwalNilai) || 1000000) + tab;
       return (Number(prev.omzet) || 0) - (Number(prev.tarikSaldo) || 0) - (Number(prev.tabungan) || 0) + tab;
     }
 
