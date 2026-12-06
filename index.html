@@ -104,7 +104,7 @@
     .inline-omzet-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;cursor:pointer;user-select:none}
     .inline-omzet-box.collapsed .inline-omzet-head{margin-bottom:0}
     .inline-omzet-box.collapsed .inline-dompet-grid,.inline-omzet-box.collapsed .inline-add-bar{display:none!important}
-    .inline-omzet-title-btn{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1;font-size:calc(.78rem * var(--ui-scale));font-weight:900;color:var(--blue-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .inline-omzet-title-btn{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1;font-size:calc(.83rem * var(--ui-scale));font-weight:900;color:var(--blue-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .inline-omzet-caret{font-size:.66rem;transition:transform .15s;display:inline-block;flex-shrink:0}
     .inline-omzet-box.collapsed .inline-omzet-caret{transform:rotate(-90deg)}
     .inline-omzet-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
@@ -282,7 +282,7 @@
 
           <div class="inline-omzet-box collapsed" id="inlineOmzetBox">
             <div class="inline-omzet-head" onclick="toggleRincianDompet()">
-              <span class="inline-omzet-title-btn"><span class="inline-omzet-caret" id="inlineOmzetCaret">&#9660;</span><span id="inlineOmzetTotalLabel">Omzet: Rp 0</span></span>
+              <span class="inline-omzet-title-btn"><span class="inline-omzet-caret" id="inlineOmzetCaret">&#9660;</span><span id="inlineOmzetTotalLabel">Omzet Rp 0</span></span>
               <div class="inline-omzet-actions" onclick="event.stopPropagation()">
                 <button type="button" class="btn-inline-copy" id="btnSalinKemarin" onclick="salinOmzetKemarin()">Salin Kemarin</button>
                 <button type="button" class="btn-inline-add" id="btnToggleTambahDompet" onclick="toggleBarTambahDompet()">+ Dompet</button>
@@ -297,8 +297,8 @@
           </div>
 
           <div class="laba-calc-bar" id="labaCalcBar">
-            <div class="laba-calc-item" id="previewEtalaseHariIni">Etalase: Rp 0</div>
-            <div class="laba-calc-untung" id="previewUntungHariIni">Untung: Rp 0</div>
+            <div class="laba-calc-item" id="previewEtalaseHariIni">Etalase Rp 0</div>
+            <div class="laba-calc-untung" id="previewUntungHariIni">Untung Rp 0</div>
           </div>
 
           <div class="submit-action-row">
@@ -822,7 +822,7 @@
         const isChecked = Boolean(dompetCeklisAktif[w]);
         return `<div class="inline-dompet-cell ${isChecked?'checked-cell':''}"><div class="inline-dompet-top"><span class="inline-dompet-lbl" title="${safe}">${safe}</span>${canDelete?`<button type="button" class="btn-inline-del" ${locked?'disabled':''} title="Hapus dompet" onclick="hapusDompet('${safe}')">&times;</button>`:''}</div><div class="inline-dompet-bottom"><input type="text" class="inline-dompet-inp ${locked?'locked-field':''}" data-wallet="${safe}" inputmode="numeric" autocomplete="off" placeholder="0" ${locked?'disabled':''} value="${val>0?formatRupiah(val):''}" oninput="handleInlineDompetInput(this)" onkeydown="tutupKeyboardEnter(event)"><button type="button" class="btn-inline-check ${isChecked?'checked':''}" ${locked?'disabled':''} title="${isChecked?'Sudah fix (klik untuk batal fix)':'Tandai sudah fix'}" onclick="toggleCeklisDompet('${safe}')">&#10003;</button></div></div>`;
       }).join('');
-      $('inlineOmzetTotalLabel').textContent = 'Omzet: Rp ' + formatRupiah(getTotalOmzetAktif());
+      $('inlineOmzetTotalLabel').textContent = 'Omzet Rp ' + formatRupiah(getTotalOmzetAktif());
     }
 
     function handleInlineDompetInput(inp) {
@@ -845,7 +845,7 @@
           }
         }
       }
-      $('inlineOmzetTotalLabel').textContent = 'Omzet: Rp ' + formatRupiah(getTotalOmzetAktif());
+      $('inlineOmzetTotalLabel').textContent = 'Omzet Rp ' + formatRupiah(getTotalOmzetAktif());
       hitungRumusLabaPreview();
       simpanDraftOtomatis();
     }
@@ -971,8 +971,8 @@
       const saldoEl = $('sumSaldoTop');
       saldoEl.textContent = 'Rp ' + formatRupiah(saldo);
       saldoEl.classList.toggle('loss', saldo < 0);
-      $('previewEtalaseHariIni').textContent = 'Etalase: Rp ' + formatRupiah(saldo - tab);
-      $('previewUntungHariIni').textContent = 'Untung: Rp ' + formatRupiah(untung);
+      $('previewEtalaseHariIni').textContent = 'Etalase Rp ' + formatRupiah(saldo - tab);
+      $('previewUntungHariIni').textContent = 'Untung Rp ' + formatRupiah(untung);
       $('labaCalcBar').classList.toggle('loss', untung < 0);
     }
 
