@@ -1111,12 +1111,22 @@
         listEl.innerHTML = `<div class="empty-state">Belum ada data rekap laba pada bulan ${namaBulan} ${p[2]}</div>`;
         return perbaruiStatusKunciRekap();
       }
+      const nowObj = new Date();
+      const todayIso = getTodayISO();
+      const yObj = new Date(nowObj.getFullYear(), nowObj.getMonth(), nowObj.getDate() - 1);
+      const yesterdayIso = `${yObj.getFullYear()}-${String(yObj.getMonth()+1).padStart(2,'0')}-${String(yObj.getDate()).padStart(2,'0')}`;
+
       listEl.innerHTML = monthly.map(r => {
         const u = Number(r.untung) || 0;
         const isEd = editingRekapId && String(editingRekapId) === String(r.id);
         const m = String(r.waktu || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/);
         const tgl = m ? String(parseInt(m[1], 10)) : String(r.waktu || '');
-        return `<div class="trx-item"><span class="rekap-date-box">${escapeHtml(tgl)}</span><div class="trx-left"><div class="rekap-stacked-lines"><div class="rekap-stack-row">Saldo Rp ${formatRupiah(r.saldo)}</div><div class="rekap-stack-row">Omzet Rp ${formatRupiah(r.omzet)}</div></div></div><div class="trx-right"><div class="trx-profit ${u<0?'loss':''}">Rp ${formatRupiah(u)}</div><button type="button" class="btn-edit-rekap ${isEd?'editing':''}" onclick="mulaiEditRekap('${r.id}')">${isEd?'Mengedit':'Edit'}</button></div></div>`;
+        const itemIso = m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+        const bolehEdit = isEd || itemIso === todayIso || itemIso === yesterdayIso;
+        const editBtnHtml = bolehEdit
+          ? `<button type="button" class="btn-edit-rekap ${isEd?'editing':''}" onclick="mulaiEditRekap('${r.id}')">${isEd?'Mengedit':'Edit'}</button>`
+          : '';
+        return `<div class="trx-item"><span class="rekap-date-box">${escapeHtml(tgl)}</span><div class="trx-left"><div class="rekap-stacked-lines"><div class="rekap-stack-row">Saldo Rp ${formatRupiah(r.saldo)}</div><div class="rekap-stack-row">Omzet Rp ${formatRupiah(r.omzet)}</div></div></div><div class="trx-right"><div class="trx-profit ${u<0?'loss':''}">Rp ${formatRupiah(u)}</div>${editBtnHtml}</div></div>`;
       }).join('');
       perbaruiStatusKunciRekap();
     }
