@@ -158,17 +158,25 @@
           <div class="form-row-3">
             <div>
               <label for="aplikasiSelect" class="form-label-center">Aplikasi</label>
-              <select id="aplikasiSelect" required onchange="perbaruiKeuntungan();simpanDraftOtomatis()"><option value="">Memuat...</option></select>
+              <select id="aplikasiSelect" required onchange="simpanPreferensiTrx();perbaruiKeuntungan();simpanDraftOtomatis()">
+                <option value="BRIMO">BRIMO</option>
+                <option value="DANA">DANA</option>
+                <option value="LIVIN">LIVIN</option>
+                <option value="NOBU">NOBU</option>
+                <option value="ATM">ATM</option>
+                <option value="MARLINDO">MARLINDO</option>
+                <option value="MATERAI">MATERAI</option>
+              </select>
             </div>
             <div>
               <label class="form-label-center">Jenis Transaksi</label>
               <div class="radio-group">
                 <div class="radio-option">
-                  <input type="radio" id="jenisTarik" name="jenisTrx" value="Tarik" checked onchange="perbaruiKeuntungan();simpanDraftOtomatis()">
+                  <input type="radio" id="jenisTarik" name="jenisTrx" value="Tarik" checked onchange="simpanPreferensiTrx();perbaruiKeuntungan();simpanDraftOtomatis()">
                   <label for="jenisTarik" class="radio-label tarik">Tarik</label>
                 </div>
                 <div class="radio-option">
-                  <input type="radio" id="jenisTransfer" name="jenisTrx" value="Transfer" onchange="perbaruiKeuntungan();simpanDraftOtomatis()">
+                  <input type="radio" id="jenisTransfer" name="jenisTrx" value="Transfer" onchange="simpanPreferensiTrx();perbaruiKeuntungan();simpanDraftOtomatis()">
                   <label for="jenisTransfer" class="radio-label transfer">Transfer</label>
                 </div>
               </div>
@@ -194,7 +202,7 @@
 
           <div class="submit-action-row">
             <button type="submit" class="btn-submit" id="btnSimpan">SIMPAN TRANSAKSI</button>
-            <button type="button" class="btn-reset-state" title="Reset Tampilan &amp; Filter" onclick="resetSemuaKeBawaan()">
+            <button type="button" class="btn-reset-state" title="Reset Nominal, Nasabah &amp; Filter" onclick="resetSemuaKeBawaan()">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
             </button>
           </div>
@@ -218,7 +226,16 @@
             <button type="button" class="btn-clear-filter" onclick="resetTanggalKeHariIni()">&times;</button>
           </div>
           <div class="app-filter-wrap" id="appFilterWrap">
-            <select id="filterAplikasi" onchange="handleFilterAplikasiChange()"><option value="SEMUA">All App</option></select>
+            <select id="filterAplikasi" onchange="handleFilterAplikasiChange()">
+              <option value="SEMUA">All App</option>
+              <option value="BRIMO">BRIMO</option>
+              <option value="DANA">DANA</option>
+              <option value="LIVIN">LIVIN</option>
+              <option value="NOBU">NOBU</option>
+              <option value="ATM">ATM</option>
+              <option value="MARLINDO">MARLINDO</option>
+              <option value="MATERAI">MATERAI</option>
+            </select>
             <button type="button" class="btn-clear-filter" onclick="resetFilterAplikasi()">&times;</button>
           </div>
           <select id="filterJenis" onchange="renderTransaksi()">
@@ -377,6 +394,9 @@
     })();
 
     const DRAFT_KEY = 'ulecell_auto_draft_v2';
+    const TRX_PREFS_KEY = 'ulecell_trx_prefs_v1';
+    const APPS_CACHE_KEY = 'ulecell_apps_cache_v1';
+    const DEFAULT_APPS = ['BRIMO', 'DANA', 'LIVIN', 'NOBU', 'ATM', 'MARLINDO', 'MATERAI'];
     const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     let allTransactions = [], allRekapLaba = [], modalAwalNilai = 1000000;
     let deleteTargetId = null, deleteTargetType = 'trx';
@@ -389,9 +409,57 @@
 
     function terapkanSkalaLayar() {
       const vw = Math.max(280, window.innerWidth || 390);
-      const vh = Math.max(420, window.innerHeight || 844);
       const scale = vw >= 768 ? Math.max(0.98, Math.min(1.12, vw / 900)) : Math.max(0.88, Math.min(1.1, vw / 390));
       document.documentElement.style.setProperty('--ui-scale', scale.toFixed(3));
+    }
+
+    function bacaPreferensiTrx() {
+      try { const r = localStorage.getItem(TRX_PREFS_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; }
+    }
+
+    function simpanPreferensiTrx() {
+      if (isRestoringDraft) return;
+      try {
+        const appVal = $('aplikasiSelect').value;
+        const jenisEl = document.querySelector('input[name="jenisTrx"]:checked');
+        localStorage.setItem(TRX_PREFS_KEY, JSON.stringify({
+          aplikasi: appVal || '',
+          jenis: jenisEl ? jenisEl.value : 'Tarik'
+        }));
+      } catch (e) {}
+    }
+
+    function terapkanPreferensiTrx() {
+      const prefs = bacaPreferensiTrx();
+      if (!prefs || typeof prefs !== 'object') return;
+      const sel = $('aplikasiSelect');
+      if (prefs.aplikasi) {
+        const exists = Array.from(sel.options).some(o => o.value === prefs.aplikasi);
+        if (!exists) {
+          const opt = document.createElement('option');
+          opt.value = prefs.aplikasi;
+          opt.textContent = prefs.aplikasi;
+          sel.appendChild(opt);
+        }
+        sel.value = prefs.aplikasi;
+      }
+      if (prefs.jenis === 'Transfer') $('jenisTransfer').checked = true;
+      else if (prefs.jenis === 'Tarik') $('jenisTarik').checked = true;
+    }
+
+    function bacaCacheApps() {
+      try {
+        const raw = localStorage.getItem(APPS_CACHE_KEY);
+        const arr = raw ? JSON.parse(raw) : null;
+        return Array.isArray(arr) && arr.length ? arr : DEFAULT_APPS;
+      } catch (e) {
+        return DEFAULT_APPS;
+      }
+    }
+
+    function simpanCacheApps(apps) {
+      if (!Array.isArray(apps) || !apps.length) return;
+      try { localStorage.setItem(APPS_CACHE_KEY, JSON.stringify(apps)); } catch (e) {}
     }
 
     function bacaDraftLokal() {
@@ -401,13 +469,10 @@
     function simpanDraftOtomatis() {
       if (isRestoringDraft) return;
       try {
-        const jenisEl = document.querySelector('input[name="jenisTrx"]:checked');
         localStorage.setItem(DRAFT_KEY, JSON.stringify({
           updatedAt: Date.now(),
           activeTab: $('paneRekap').classList.contains('active') ? 'rekap' : 'trx',
           trx: {
-            aplikasi: $('aplikasiSelect').value || '',
-            jenis: jenisEl ? jenisEl.value : 'Tarik',
             keuntungan: $('keuntunganInput').value || '0',
             nominal: $('nominalInput').value || '',
             pelanggan: $('pelangganInput').value || ''
@@ -429,9 +494,6 @@
       try {
         if (d.activeTab === 'rekap' || d.activeTab === 'trx') switchMainTab(d.activeTab);
         const t = d.trx || {};
-        if (t.aplikasi && Array.from($('aplikasiSelect').options).some(o => o.value === t.aplikasi)) $('aplikasiSelect').value = t.aplikasi;
-        if (t.jenis === 'Transfer') $('jenisTransfer').checked = true;
-        else if (t.jenis === 'Tarik') $('jenisTarik').checked = true;
         if (t.nominal) $('nominalInput').value = t.nominal;
         if (t.pelanggan) $('pelangganInput').value = t.pelanggan;
         if (t.keuntungan) $('keuntunganInput').value = t.keuntungan;
@@ -538,9 +600,7 @@
     }
 
     function resetSemuaKeBawaan() {
-      const appSel = $('aplikasiSelect');
-      if (appSel.options.length > 0) appSel.selectedIndex = 0;
-      $('jenisTarik').checked = true;
+      // Aplikasi dan Jenis Transaksi dibiarkan sesuai pilihan terakhir
       $('nominalInput').value = '';
       $('pelangganInput').value = '';
       tutupSaranPelanggan();
@@ -630,11 +690,18 @@
     function handleNominalInput(inp) { formatInputRibuan(inp); perbaruiKeuntungan(); simpanDraftOtomatis(); }
 
     function populateApps(apps) {
-      const sel = $('aplikasiSelect'), fil = $('filterAplikasi'), cur = fil.value;
-      if (!apps || !apps.length) { sel.innerHTML = '<option value="">Kosong</option>'; return; }
-      sel.innerHTML = apps.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
-      fil.innerHTML = '<option value="SEMUA">All App</option>' + apps.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
-      if (cur === 'SEMUA' || apps.includes(cur)) fil.value = cur;
+      const sel = $('aplikasiSelect'), fil = $('filterAplikasi');
+      const prefs = bacaPreferensiTrx();
+      const targetApp = (prefs && prefs.aplikasi) ? prefs.aplikasi : sel.value;
+      const curFilter = fil.value;
+      const list = (Array.isArray(apps) && apps.length) ? apps.slice() : DEFAULT_APPS.slice();
+      if (targetApp && !list.includes(targetApp)) list.push(targetApp);
+
+      sel.innerHTML = list.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      if (targetApp && list.includes(targetApp)) sel.value = targetApp;
+
+      fil.innerHTML = '<option value="SEMUA">All App</option>' + list.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      if (curFilter === 'SEMUA' || list.includes(curFilter)) fil.value = curFilter;
       handleFilterAplikasiChange();
     }
 
@@ -646,6 +713,8 @@
       const nominal = parseAngka($('nominalInput').value);
       const pelanggan = toProperCase($('pelangganInput').value);
       const keuntungan = parseAngka($('keuntunganInput').value);
+
+      simpanPreferensiTrx();
 
       const btn = $('btnSimpan');
       btn.disabled = true;
@@ -661,7 +730,7 @@
           perbaruiKeuntungan();
           simpanDraftOtomatis();
           cachedCustomerNames = null;
-          if (res && res.apps) populateApps(res.apps);
+          if (res && res.apps) { simpanCacheApps(res.apps); populateApps(res.apps); }
           if (res && res.transactions) allTransactions = res.transactions;
           else if (res && res.item) allTransactions.unshift(res.item);
           setTanggalValue(getTodayISO());
@@ -1014,13 +1083,19 @@
     window.addEventListener('resize', terapkanSkalaLayar);
     window.onload = function() {
       terapkanSkalaLayar();
+      populateApps(bacaCacheApps());
+      terapkanPreferensiTrx();
       setTanggalValue(getTodayISO());
       terapkanDraft(bacaDraftLokal());
       perbaruiKeuntungan();
       hitungRumusLabaPreview();
       google.script.run.withSuccessHandler(function(res) {
         if (!res) return;
-        populateApps(res.apps || []);
+        if (Array.isArray(res.apps) && res.apps.length) {
+          simpanCacheApps(res.apps);
+          populateApps(res.apps);
+        }
+        terapkanPreferensiTrx();
         allTransactions = res.transactions || [];
         cachedCustomerNames = null;
         if (res.modalAwal) modalAwalNilai = Number(res.modalAwal) || 1000000;
@@ -1031,6 +1106,7 @@
           if (!$('tabunganInput').value && prevTab > 0) $('tabunganInput').value = formatRupiah(prevTab);
         }
         terapkanDraft(bacaDraftLokal());
+        perbaruiKeuntungan();
         renderTransaksi();
         renderRekapLaba();
       }).getInitialData();
