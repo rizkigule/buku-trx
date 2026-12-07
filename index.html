@@ -379,9 +379,9 @@
     const DRAFT_KEY = 'ulecell_auto_draft_v3';
     const TRX_PREFS_KEY = 'ulecell_trx_prefs_v1';
     const APPS_CACHE_KEY = 'ulecell_apps_cache_v1';
-    const WALLETS_CACHE_KEY = 'ulecell_wallets_cache_v1';
+    const WALLETS_CACHE_KEY = 'ulecell_wallets_cache_v3';
     const DEFAULT_APPS = ['BRIMO', 'DANA', 'LIVIN', 'NOBU', 'ATM', 'MARLINDO', 'MATERAI'];
-    const DEFAULT_WALLETS = ['DANA', 'BRIMO', 'LIVIN', 'CASH'];
+    const DEFAULT_WALLETS = ['BRIMO', 'DANA', 'NOBU', 'MARLINDO', 'LIVIN', 'BUKU WARUNG', 'CASH'];
     const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     let allTransactions = [], allRekapLaba = [], modalAwalNilai = 1000000;
     let deleteTargetId = null, deleteTargetType = 'trx';
@@ -490,7 +490,7 @@
       if (!d || typeof d !== 'object') return;
       isRestoringDraft = true;
       try {
-        if (d.activeTab === 'rekap' || d.activeTab === 'trx') switchMainTab(d.activeTab);
+        switchMainTab('trx');
         const t = d.trx || {};
         if (t.nominal) $('nominalInput').value = t.nominal;
         if (t.pelanggan) $('pelangganInput').value = t.pelanggan;
@@ -1200,11 +1200,15 @@
     window.addEventListener('resize', terapkanSkalaLayar);
     window.onload = function() {
       terapkanSkalaLayar();
-      defaultWalletList = bacaCacheWallets();
+      try { localStorage.removeItem('ulecell_wallets_cache_v1'); localStorage.removeItem('ulecell_wallets_cache_v2'); } catch (e) {}
+      defaultWalletList = DEFAULT_WALLETS.slice();
+      simpanCacheWallets(defaultWalletList);
       populateApps(bacaCacheApps());
       terapkanPreferensiTrx();
       setTanggalValue(getTodayISO());
+      switchMainTab('trx');
       terapkanDraft(bacaDraftLokal());
+      switchMainTab('trx');
       renderInlineDompetGrid();
       perbaruiKeuntungan();
       hitungRumusLabaPreview();
@@ -1219,15 +1223,14 @@
         cachedCustomerNames = null;
         if (res.modalAwal) modalAwalNilai = Number(res.modalAwal) || 1000000;
         allRekapLaba = res.rekapLaba || [];
-        if (Array.isArray(res.wallets) && res.wallets.length) {
-          defaultWalletList = res.wallets;
-          simpanCacheWallets(defaultWalletList);
-        }
+        defaultWalletList = DEFAULT_WALLETS.slice();
+        simpanCacheWallets(defaultWalletList);
         if (!getRekapHariIniItem() && !editingRekapId && allRekapLaba.length) {
           const prevTab = Number(allRekapLaba[allRekapLaba.length - 1].tabungan) || 0;
           if (!$('tabunganInput').value && prevTab > 0) $('tabunganInput').value = formatRupiah(prevTab);
         }
         terapkanDraft(bacaDraftLokal());
+        switchMainTab('trx');
         perbaruiKeuntungan();
         renderTransaksi();
         renderRekapLaba();
