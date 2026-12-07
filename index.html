@@ -161,12 +161,12 @@
             <div>
               <label for="aplikasiSelect" class="form-label-center">Aplikasi</label>
               <select id="aplikasiSelect" required onchange="simpanPreferensiTrx();perbaruiKeuntungan();simpanDraftOtomatis()">
-                <option value="ATM">ATM</option>
                 <option value="BRIMO">BRIMO</option>
                 <option value="DANA">DANA</option>
-                <option value="NOBU">NOBU</option>
-                <option value="MARLINDO">MARLINDO</option>
                 <option value="LIVIN">LIVIN</option>
+                <option value="NOBU">NOBU</option>
+                <option value="ATM">ATM</option>
+                <option value="MARLINDO">MARLINDO</option>
                 <option value="MATERAI">MATERAI</option>
               </select>
             </div>
@@ -230,12 +230,12 @@
           <div class="app-filter-wrap" id="appFilterWrap">
             <select id="filterAplikasi" onchange="handleFilterAplikasiChange()">
               <option value="SEMUA">All App</option>
-              <option value="ATM">ATM</option>
               <option value="BRIMO">BRIMO</option>
               <option value="DANA">DANA</option>
-              <option value="NOBU">NOBU</option>
-              <option value="MARLINDO">MARLINDO</option>
               <option value="LIVIN">LIVIN</option>
+              <option value="NOBU">NOBU</option>
+              <option value="ATM">ATM</option>
+              <option value="MARLINDO">MARLINDO</option>
               <option value="MATERAI">MATERAI</option>
             </select>
             <button type="button" class="btn-clear-filter" onclick="resetFilterAplikasi()">&times;</button>
@@ -380,7 +380,7 @@
     const TRX_PREFS_KEY = 'ulecell_trx_prefs_v1';
     const APPS_CACHE_KEY = 'ulecell_apps_cache_v1';
     const WALLETS_CACHE_KEY = 'ulecell_wallets_cache_v3';
-    const DEFAULT_APPS = ['ATM', 'BRIMO', 'DANA', 'NOBU', 'MARLINDO', 'LIVIN', 'MATERAI'];
+    const DEFAULT_APPS = ['BRIMO', 'DANA', 'LIVIN', 'NOBU', 'ATM', 'MARLINDO', 'MATERAI'];
     const DEFAULT_WALLETS = ['BRIMO', 'DANA', 'NOBU', 'MARLINDO', 'LIVIN', 'BUKU WARUNG', 'CASH'];
     const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     let allTransactions = [], allRekapLaba = [], modalAwalNilai = 1000000;
@@ -503,10 +503,12 @@
           if (r.rincianDompet && typeof r.rincianDompet === 'object') {
             const cleanMap = {};
             Object.keys(r.rincianDompet).forEach(k => {
+              const keyUp = String(k).trim().toUpperCase();
               const v = Number(r.rincianDompet[k]) || 0;
-              if (v > 0) cleanMap[String(k).trim().toUpperCase()] = v;
+              if (keyUp && v >= 0) cleanMap[keyUp] = v;
             });
             rincianDompetAktif = cleanMap;
+            if (Object.keys(cleanMap).length > 0) toggleRincianDompet(true);
           }
           if (r.tarikSaldo) $('tarikSaldoInput').value = r.tarikSaldo;
         }
@@ -524,7 +526,17 @@
       $('paneTrx').classList.toggle('active', !isRekap);
       $('paneRekap').classList.toggle('active', isRekap);
       simpanDraftOtomatis();
-      if (isRekap) { renderInlineDompetGrid(); hitungRumusLabaPreview(); renderRekapLaba(); }
+      if (isRekap) {
+        if (!getRekapHariIniItem() && !editingRekapId && Object.keys(rincianDompetAktif).length === 0) {
+          const d = bacaDraftLokal();
+          if (d && d.rekap && d.rekap.rincianDompet && Object.keys(d.rekap.rincianDompet).length > 0) {
+            terapkanDraft(d);
+          }
+        }
+        renderInlineDompetGrid();
+        hitungRumusLabaPreview();
+        renderRekapLaba();
+      }
     }
 
     function updateJam() {
@@ -1198,6 +1210,8 @@
     }
 
     window.addEventListener('resize', terapkanSkalaLayar);
+    window.addEventListener('pagehide', simpanDraftOtomatis);
+    document.addEventListener('visibilitychange', function() { if (document.hidden) simpanDraftOtomatis(); });
     window.onload = function() {
       terapkanSkalaLayar();
       try { localStorage.removeItem('ulecell_wallets_cache_v1'); localStorage.removeItem('ulecell_wallets_cache_v2'); } catch (e) {}
