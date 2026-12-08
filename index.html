@@ -875,8 +875,10 @@
 
       const banner = $('rekapLockBanner');
       if (editingRekapId) {
-        banner.innerHTML = `<span>Mode Edit Rekap (${escapeHtml(isoToIndoDate(editingRekapIsoDate))})</span><button type="button" class="rekap-edit-date-btn" onclick="bukaKalenderPop('rekap')">Ubah Tanggal</button>`;
-        banner.className = 'rekap-lock-banner visible edit-mode';
+        const isEditToday = editingRekapIsoDate === getTodayISO();
+        const labelEdit = isEditToday ? 'Edit Rekap Laba Hari Ini' : 'Edit Rekap Laba Kemarin';
+        banner.textContent = labelEdit;
+        banner.className = 'rekap-lock-banner visible';
       } else if (locked) {
         banner.textContent = 'Rekap laba hari ini sudah tersimpan. Gunakan tombol Edit pada riwayat jika ingin mengubah.';
         banner.className = 'rekap-lock-banner visible';
