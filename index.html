@@ -380,13 +380,14 @@
     const TRX_PREFS_KEY = 'ulecell_trx_prefs_v1';
     const APPS_CACHE_KEY = 'ulecell_apps_cache_v1';
     const WALLETS_CACHE_KEY = 'ulecell_wallets_cache_v3';
-    const DEFAULT_APPS = ['BRIMO', 'DANA', 'LIVIN', 'NOBU', 'ATM', 'MARLINDO', 'MATERAI'];
-    const DEFAULT_WALLETS = ['BRIMO', 'DANA', 'NOBU', 'MARLINDO', 'LIVIN', 'BUKU WARUNG', 'CASH'];
+    const SCRIPT_APPS = ['BRIMO', 'DANA', 'LIVIN', 'NOBU', 'ATM', 'MARLINDO', 'MATERAI'];
+    const SCRIPT_WALLETS = ['BRIMO', 'DANA', 'NOBU', 'MARLINDO', 'LIVIN', 'BUKU WARUNG', 'CASH'];
+    const SCRIPT_JENIS_TRX = ['Tarik', 'Transfer'];
     const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     let allTransactions = [], allRekapLaba = [], modalAwalNilai = 1000000;
     let deleteTargetId = null, deleteTargetType = 'trx';
     let calViewYear = new Date().getFullYear(), calViewMonth = new Date().getMonth(), activeCalTarget = 'trx';
-    let defaultWalletList = DEFAULT_WALLETS.slice();
+    let defaultWalletList = SCRIPT_WALLETS.slice();
     let rincianDompetAktif = {};
     let editingRekapId = null, editingRekapIsoDate = '', editingRekapTimeSuffix = '00:00:00';
     let isRestoringDraft = false, searchDebounceTimer = null, cachedCustomerNames = null;
@@ -436,9 +437,9 @@
       try {
         const raw = localStorage.getItem(APPS_CACHE_KEY);
         const arr = raw ? JSON.parse(raw) : null;
-        return Array.isArray(arr) && arr.length ? arr : DEFAULT_APPS;
+        return Array.isArray(arr) && arr.length ? arr : SCRIPT_APPS;
       } catch (e) {
-        return DEFAULT_APPS;
+        return SCRIPT_APPS;
       }
     }
 
@@ -451,9 +452,9 @@
       try {
         const raw = localStorage.getItem(WALLETS_CACHE_KEY);
         const arr = raw ? JSON.parse(raw) : null;
-        return Array.isArray(arr) && arr.length ? arr : DEFAULT_WALLETS.slice();
+        return Array.isArray(arr) && arr.length ? arr : SCRIPT_WALLETS.slice();
       } catch (e) {
-        return DEFAULT_WALLETS.slice();
+        return SCRIPT_WALLETS.slice();
       }
     }
 
@@ -503,12 +504,10 @@
           if (r.rincianDompet && typeof r.rincianDompet === 'object') {
             const cleanMap = {};
             Object.keys(r.rincianDompet).forEach(k => {
-              const keyUp = String(k).trim().toUpperCase();
               const v = Number(r.rincianDompet[k]) || 0;
-              if (keyUp && v >= 0) cleanMap[keyUp] = v;
+              if (v > 0) cleanMap[String(k).trim().toUpperCase()] = v;
             });
             rincianDompetAktif = cleanMap;
-            if (Object.keys(cleanMap).length > 0) toggleRincianDompet(true);
           }
           if (r.tarikSaldo) $('tarikSaldoInput').value = r.tarikSaldo;
         }
@@ -526,17 +525,7 @@
       $('paneTrx').classList.toggle('active', !isRekap);
       $('paneRekap').classList.toggle('active', isRekap);
       simpanDraftOtomatis();
-      if (isRekap) {
-        if (!getRekapHariIniItem() && !editingRekapId && Object.keys(rincianDompetAktif).length === 0) {
-          const d = bacaDraftLokal();
-          if (d && d.rekap && d.rekap.rincianDompet && Object.keys(d.rekap.rincianDompet).length > 0) {
-            terapkanDraft(d);
-          }
-        }
-        renderInlineDompetGrid();
-        hitungRumusLabaPreview();
-        renderRekapLaba();
-      }
+      if (isRekap) { renderInlineDompetGrid(); hitungRumusLabaPreview(); renderRekapLaba(); }
     }
 
     function updateJam() {
@@ -704,19 +693,26 @@
     }
     function handleNominalInput(inp) { formatInputRibuan(inp); perbaruiKeuntungan(); simpanDraftOtomatis(); }
 
-    function populateApps(apps) {
+    function populateJenisFilter() {
+      const filJenis = $('filterJenis');
+      if (!filJenis) return;
+      const cur = filJenis.value || 'SEMUA';
+      filJenis.innerHTML = '<option value="SEMUA">All Trx</option>' + SCRIPT_JENIS_TRX.map(j => `<option value="${escapeHtml(j)}">${escapeHtml(j)}</option>`).join('');
+      filJenis.value = (cur === 'SEMUA' || SCRIPT_JENIS_TRX.includes(cur)) ? cur : 'SEMUA';
+    }
+
+    function populateApps() {
       const sel = $('aplikasiSelect'), fil = $('filterAplikasi');
       const prefs = bacaPreferensiTrx();
-      const targetApp = (prefs && prefs.aplikasi) ? prefs.aplikasi : sel.value;
+      const targetApp = (prefs && prefs.aplikasi && SCRIPT_APPS.includes(prefs.aplikasi)) ? prefs.aplikasi : sel.value;
       const curFilter = fil.value;
-      const list = (Array.isArray(apps) && apps.length) ? apps.slice() : DEFAULT_APPS.slice();
-      if (targetApp && !list.includes(targetApp)) list.push(targetApp);
+      const list = SCRIPT_APPS.slice();
 
       sel.innerHTML = list.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
       if (targetApp && list.includes(targetApp)) sel.value = targetApp;
 
       fil.innerHTML = '<option value="SEMUA">All App</option>' + list.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
-      if (curFilter === 'SEMUA' || list.includes(curFilter)) fil.value = curFilter;
+      fil.value = (curFilter === 'SEMUA' || list.includes(curFilter)) ? curFilter : 'SEMUA';
       handleFilterAplikasiChange();
     }
 
@@ -745,7 +741,7 @@
           perbaruiKeuntungan();
           simpanDraftOtomatis();
           cachedCustomerNames = null;
-          if (res && res.apps) { simpanCacheApps(res.apps); populateApps(res.apps); }
+          
           if (res && res.transactions) allTransactions = res.transactions;
           else if (res && res.item) allTransactions.unshift(res.item);
           setTanggalValue(getTodayISO());
@@ -810,7 +806,7 @@
 
     function getSheetWalletOptions() {
       const seen = new Set(), out = [];
-      const fromSheet = Array.isArray(defaultWalletList) && defaultWalletList.length ? defaultWalletList : DEFAULT_WALLETS;
+      const fromSheet = Array.isArray(defaultWalletList) && defaultWalletList.length ? defaultWalletList : SCRIPT_WALLETS;
       fromSheet.forEach(w => {
         const c = String(w || '').trim().toUpperCase();
         if (c && !seen.has(c)) { seen.add(c); out.push(c); }
@@ -1096,10 +1092,7 @@
         rincianDompetAktif = {};
         if (res && res.rekapLaba) allRekapLaba = res.rekapLaba;
         if (res && res.modalAwal) modalAwalNilai = Number(res.modalAwal) || 1000000;
-        if (res && Array.isArray(res.wallets) && res.wallets.length) {
-          defaultWalletList = res.wallets;
-          simpanCacheWallets(defaultWalletList);
-        }
+        
         $('tarikSaldoInput').value = '';
         toggleRincianDompet(false);
         if (!wasEdit) simpanDraftOtomatis();
@@ -1210,14 +1203,12 @@
     }
 
     window.addEventListener('resize', terapkanSkalaLayar);
-    window.addEventListener('pagehide', simpanDraftOtomatis);
-    document.addEventListener('visibilitychange', function() { if (document.hidden) simpanDraftOtomatis(); });
     window.onload = function() {
       terapkanSkalaLayar();
       try { localStorage.removeItem('ulecell_wallets_cache_v1'); localStorage.removeItem('ulecell_wallets_cache_v2'); } catch (e) {}
-      defaultWalletList = DEFAULT_WALLETS.slice();
+      defaultWalletList = SCRIPT_WALLETS.slice();
       simpanCacheWallets(defaultWalletList);
-      populateApps(bacaCacheApps());
+      populateApps(); populateJenisFilter();
       terapkanPreferensiTrx();
       setTanggalValue(getTodayISO());
       switchMainTab('trx');
@@ -1228,17 +1219,13 @@
       hitungRumusLabaPreview();
       google.script.run.withSuccessHandler(function(res) {
         if (!res) return;
-        if (Array.isArray(res.apps) && res.apps.length) {
-          simpanCacheApps(res.apps);
-          populateApps(res.apps);
-        }
+        
         terapkanPreferensiTrx();
         allTransactions = res.transactions || [];
         cachedCustomerNames = null;
         if (res.modalAwal) modalAwalNilai = Number(res.modalAwal) || 1000000;
         allRekapLaba = res.rekapLaba || [];
-        defaultWalletList = DEFAULT_WALLETS.slice();
-        simpanCacheWallets(defaultWalletList);
+        defaultWalletList = SCRIPT_WALLETS.slice();
         if (!getRekapHariIniItem() && !editingRekapId && allRekapLaba.length) {
           const prevTab = Number(allRekapLaba[allRekapLaba.length - 1].tabungan) || 0;
           if (!$('tabunganInput').value && prevTab > 0) $('tabunganInput').value = formatRupiah(prevTab);
