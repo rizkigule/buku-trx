@@ -268,7 +268,7 @@
           </div>
 
           <div class="laba-calc-bar" id="labaCalcBar">
-            <div class="laba-calc-item" id="previewEtalaseHariIni">Etalase Rp 0</div>
+            <div class="laba-calc-item" id="previewEtalaseHariIni">Modal Rp 0</div>
             <div class="laba-calc-untung" id="previewUntungHariIni">Untung Rp 0</div>
           </div>
 
@@ -939,7 +939,7 @@
       const saldoEl = $('sumSaldoTop');
       saldoEl.textContent = 'Rp ' + formatRupiah(saldo);
       saldoEl.classList.toggle('loss', saldo < 0);
-      $('previewEtalaseHariIni').textContent = 'Etalase Rp ' + formatRupiah(saldo - tab);
+      $('previewEtalaseHariIni').textContent = 'Modal Rp ' + formatRupiah(saldo - tab);
       $('previewUntungHariIni').textContent = 'Untung Rp ' + formatRupiah(untung);
       $('labaCalcBar').classList.toggle('loss', untung < 0);
     }
@@ -1055,6 +1055,10 @@
 
       listEl.innerHTML = monthly.map(r => {
         const u = Number(r.untung) || 0;
+        const idxInAll = allRekapLaba.findIndex(item => String(item.id) === String(r.id));
+        const prevItem = idxInAll > 0 ? allRekapLaba[idxInAll - 1] : null;
+        const modalKemarin = prevItem ? (Number(prevItem.etalase) || 0) : (Number(modalAwalNilai) || 1000000);
+        const saldoKemarin = prevItem ? (Number(prevItem.saldo) || 0) : (Number(modalAwalNilai) || 1000000);
         const isEd = editingRekapId && String(editingRekapId) === String(r.id);
         const m = String(r.waktu || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/);
         const tgl = m ? String(parseInt(m[1], 10)) : String(r.waktu || '');
@@ -1067,7 +1071,8 @@
         const delBtnHtml = isToday
           ? `<button type="button" class="btn-del" onclick="bukaModalHapusRekap('${r.id}')">Hapus</button>`
           : '';
-        return `<div class="trx-item"><span class="rekap-date-box">${escapeHtml(tgl)}</span><div class="trx-left"><div class="rekap-stacked-lines"><div class="rekap-stack-row">Saldo Rp ${formatRupiah(r.saldo)}</div><div class="rekap-stack-row">Omzet Rp ${formatRupiah(r.omzet)}</div></div></div><div class="trx-right"><div class="trx-profit ${u<0?'loss':''}">Rp ${formatRupiah(u)}</div>${editBtnHtml}${delBtnHtml}</div></div>`;
+        const untungLabel = u < 0 ? `-Rp ${formatRupiah(Math.abs(u))}` : `+Rp ${formatRupiah(u)}`;
+        return `<div class="trx-item"><span class="rekap-date-box">${escapeHtml(tgl)}</span><div class="trx-left"><div class="rekap-stacked-lines"><div class="rekap-stack-row">Modal Kemarin Rp ${formatRupiah(modalKemarin)}</div><div class="rekap-stack-row">Saldo Kemarin Rp ${formatRupiah(saldoKemarin)}</div><div class="rekap-stack-row">Untung <span class="trx-profit ${u<0?'loss':''}">${untungLabel}</span></div></div></div><div class="trx-right">${editBtnHtml}${delBtnHtml}</div></div>`;
       }).join('');
       perbaruiStatusKunciRekap();
     }
