@@ -1072,7 +1072,7 @@
           ? `<button type="button" class="btn-del" onclick="bukaModalHapusRekap('${r.id}')">Hapus</button>`
           : '';
         const untungLabel = u < 0 ? `-Rp ${formatRupiah(Math.abs(u))}` : `+Rp ${formatRupiah(u)}`;
-        return `<div class="trx-item"><span class="rekap-date-box">${escapeHtml(tgl)}</span><div class="trx-left"><div class="rekap-stacked-lines"><div class="rekap-stack-row">Modal Rp ${formatRupiah(modalKemarin)}</div><div class="rekap-stack-row">Tabungan Rp ${formatRupiah(tabunganKemarin)}</div></div></div><div class="trx-right"><div class="trx-profit ${u<0?'loss':''}">${untungLabel}</div>${editBtnHtml}${delBtnHtml}</div></div>`;
+        return `<div class="trx-item"><span class="rekap-date-box">${escapeHtml(tgl)}</span><div class="trx-left"><div class="rekap-stacked-lines"><div class="rekap-stack-row">Modal Rp ${formatRupiah(modalKemarin)}</div><div class="rekap-stack-row">Tab Rp ${formatRupiah(tabunganKemarin)}</div></div></div><div class="trx-right"><div class="trx-profit ${u<0?'loss':''}">${untungLabel}</div>${editBtnHtml}${delBtnHtml}</div></div>`;
       }).join('');
       perbaruiStatusKunciRekap();
     }
