@@ -268,7 +268,7 @@
           </div>
 
           <div class="laba-calc-bar" id="labaCalcBar">
-            <div class="laba-calc-item" id="previewEtalaseHariIni">Modal Rp 0</div>
+            <div class="laba-calc-item" id="previewModalHariIni">Modal Rp 0</div>
             <div class="laba-calc-untung" id="previewUntungHariIni">Untung Rp 0</div>
           </div>
 
@@ -939,7 +939,7 @@
       const saldoEl = $('sumSaldoTop');
       saldoEl.textContent = 'Rp ' + formatRupiah(saldo);
       saldoEl.classList.toggle('loss', saldo < 0);
-      $('previewEtalaseHariIni').textContent = 'Modal Rp ' + formatRupiah(saldo - tab);
+      $('previewModalHariIni').textContent = 'Modal Rp ' + formatRupiah(saldo - tab);
       $('previewUntungHariIni').textContent = 'Untung Rp ' + formatRupiah(untung);
       $('labaCalcBar').classList.toggle('loss', untung < 0);
     }
@@ -1057,7 +1057,7 @@
         const u = Number(r.untung) || 0;
         const idxInAll = allRekapLaba.findIndex(item => String(item.id) === String(r.id));
         const prevItem = idxInAll > 0 ? allRekapLaba[idxInAll - 1] : null;
-        const modalKemarin = prevItem ? (Number(prevItem.etalase) || 0) : (Number(modalAwalNilai) || 1000000);
+        const modalKemarin = prevItem ? (Number(prevItem.modal) || 0) : (Number(modalAwalNilai) || 1000000);
         const tabunganKemarin = prevItem ? (Number(prevItem.tabungan) || 0) : 0;
         const isEd = editingRekapId && String(editingRekapId) === String(r.id);
         const m = String(r.waktu || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/);
