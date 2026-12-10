@@ -1,886 +1,1156 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Ule Cell - TRX & Rekap Laba v2.5</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>BUKU TRANSAKSI • ULE CELL</title>
   <style>
-    :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --green: #16a34a;
-      --red: #dc2626;
-      --amber: #d97706;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0;
-      height: 100dvh; overflow: hidden;
-      background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 13px;
-    }
-    .app-shell {
-      display: flex; flex-direction: column;
-      height: 100dvh; max-width: 520px; margin: 0 auto;
-      background: var(--bg);
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-    header {
-      flex-shrink: 0;
-      background: var(--primary); color: #fff;
-      padding: 9px 12px; display: flex; align-items: center; justify-content: space-between;
-    }
-    .brand { font-weight: 800; font-size: 14px; letter-spacing: 0.3px; }
-    .brand span { font-size: 11px; font-weight: 600; opacity: 0.85; margin-left: 4px; }
-    .hdr-actions { display: flex; align-items: center; gap: 6px; }
-    .hdr-btn {
-      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);
-      color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px;
-      border-radius: 6px; cursor: pointer;
-    }
-    .status-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: #4ade80;
-    }
-    .status-dot.offline { background: #fbbf24; }
-
-    .summary-strip {
-      flex-shrink: 0; display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 6px; padding: 8px 10px; background: var(--surface); border-bottom: 1px solid var(--border);
-    }
-    .sum-box {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px 8px;
-    }
-    .sum-box.clickable { cursor: pointer; }
-    .sum-label { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-    .sum-val { font-size: 12px; font-weight: 800; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .c-green { color: var(--green); }
-    .c-red { color: var(--red); }
-    .c-blue { color: var(--primary); }
-
-    .view-container {
-      flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 8px 10px 4px;
-    }
-    .view-panel { display: none; flex-direction: column; height: 100%; overflow: hidden; }
-    .view-panel.active { display: flex; }
-
-    .form-card {
-      flex-shrink: 0; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 8px 10px; margin-bottom: 8px;
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .field { display: flex; flex-direction: column; gap: 2px; }
-    .field label { font-size: 10px; color: var(--muted); font-weight: 700; }
-    input, select {
-      width: 100%; background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 7px;
-      padding: 6px 8px; font-size: 12px; font-weight: 600; outline: none;
-    }
-    input:focus, select:focus { border-color: var(--primary); background: #fff; }
-
-    .dompet-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--surface-2); border: 1px dashed #cbd5e1;
-      border-radius: 7px; padding: 5px 8px; margin-top: 6px;
-    }
-    .dompet-chips {
-      display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; max-height: 44px; overflow-y: auto;
-    }
-    .chip {
-      font-size: 10px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
-      padding: 2px 6px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;
-    }
-    .chip button {
-      background: none; border: none; color: var(--red); font-weight: 800; cursor: pointer; padding: 0 2px;
-    }
-
-    .preview-bar {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 7px; padding: 5px 6px; margin-top: 6px; text-align: center;
-    }
-    .pv-lbl { font-size: 9px; color: var(--muted); font-weight: 700; }
-    .pv-val { font-size: 11px; font-weight: 800; }
-
-    .btn-row { display: flex; gap: 6px; margin-top: 7px; }
-    .btn {
-      border: none; border-radius: 7px; padding: 7px 10px;
-      font-size: 12px; font-weight: 700; cursor: pointer; color: #fff;
-    }
-    .btn-primary { background: var(--primary); flex: 1; }
-    .btn-primary:active { background: var(--primary-dark); }
-    .btn-sec { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
-    .btn-sm { padding: 4px 8px; font-size: 11px; }
-
-    .list-header {
-      flex-shrink: 0; display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; padding: 0 2px;
-    }
-    .scroll-list {
-      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
-      padding-right: 2px; padding-bottom: 6px;
-    }
-    .item-row {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 8px; padding: 7px 9px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .date-box {
-      width: 34px; height: 34px; border-radius: 8px;
-      background: #eff6ff; border: 1px solid #bfdbfe;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      flex-shrink: 0; font-weight: 800; font-size: 13px; color: var(--primary);
-    }
-    .date-box small { font-size: 8px; text-transform: uppercase; color: var(--muted); line-height: 1; }
-    .item-mid { flex: 1; min-width: 0; }
-    .item-title { font-weight: 700; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .item-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
-    .item-right { text-align: right; flex-shrink: 0; }
-    .item-amt { font-weight: 800; font-size: 12px; }
-    .item-actions { display: flex; gap: 4px; justify-content: flex-end; margin-top: 3px; }
-    .act-btn {
-      font-size: 10px; padding: 2px 6px; border-radius: 5px;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer;
-    }
-    .act-btn.del { color: var(--red); border-color: #fecaca; background: #fef2f2; }
-
-    footer {
-      flex-shrink: 0; display: grid; grid-template-columns: repeat(2, 1fr);
-      background: var(--surface); border-top: 1px solid var(--border); padding: 4px 8px; gap: 6px;
-    }
-    .nav-btn {
-      background: transparent; border: none; color: var(--muted);
-      padding: 7px 4px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer;
-    }
-    .nav-btn.active { background: #eff6ff; color: var(--primary); }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
-      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 380px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
-    }
-    .modal-title { font-weight: 800; font-size: 14px; margin-bottom: 8px; }
+    :root{--blue:#1d4ed8;--blue-dark:#1e3a8a;--red:#dc2626;--bg:#f1f5f9;--card:#fff;--text:#0f172a;--green:#16a34a;--border:#e2e8f0;--ui-scale:1}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-weight:800;-webkit-tap-highlight-color:transparent}
+    html,body{width:100%;height:100dvh;overflow:hidden;-webkit-text-size-adjust:100%}
+    body{background:var(--bg);color:var(--text);font-size:calc(14px * var(--ui-scale));display:flex;flex-direction:column}
+    .profit-value,.input-currency,.header h1,.btn-submit{font-weight:900!important}
+    .header{width:100%;flex-shrink:0;background:linear-gradient(135deg,var(--blue-dark) 0%,var(--blue) 55%,var(--red) 100%);color:#fff;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+    .header h1{font-size:calc(.94rem * var(--ui-scale));letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .live-clock{font-size:.72rem;background:rgba(255,255,255,.22);padding:3px 7px;border-radius:5px;white-space:nowrap;flex-shrink:0}
+    .nav-tabs{width:100%;flex-shrink:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px 8px calc(2px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--border)}
+    .nav-tab-btn{height:31px;border:1.5px solid #cbd5e1;border-radius:8px;background:#fff;color:#475569;font-size:calc(.78rem * var(--ui-scale));font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .nav-tab-btn.active{background:linear-gradient(135deg,var(--blue-dark),var(--blue));color:#fff;border-color:var(--blue-dark)}
+    .container{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 8px 2px;overflow:hidden}
+    .tab-pane{width:100%;flex:1;min-height:0;display:none;flex-direction:column;overflow:hidden}
+    .tab-pane.active{display:flex}
+    .profit-banner{width:fit-content;max-width:100%;align-self:center;flex-shrink:0;background:var(--card);padding:7px 18px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:6px;display:inline-flex;justify-content:center;align-items:center}
+    .profit-value{font-size:calc(1.48rem * var(--ui-scale));color:var(--green);letter-spacing:-.3px;white-space:nowrap}
+    .profit-value.loss,.trx-profit.loss,.sum-val.loss{color:var(--red)}
+    .card{width:100%;flex-shrink:0;background:var(--card);border-radius:10px;padding:8px 9px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:6px}
+    .card-history{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0;overflow:hidden}
+    .card-title{font-size:calc(.88rem * var(--ui-scale));font-weight:900;color:var(--blue-dark);margin-bottom:7px;padding-bottom:5px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+    .form-row-3{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.15fr) minmax(0,.95fr);gap:5px;margin-bottom:8px;width:100%}
+    .form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px;width:100%}
+    .form-row-3>div,.form-row-2>div{min-width:0;width:100%}
+    .form-row-1{margin-bottom:8px;width:100%}
+    .form-label-center{display:block;width:100%;text-align:center;font-size:calc(.73rem * var(--ui-scale));margin-bottom:3px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    select,input[type="text"],.date-trigger-btn{display:block;width:100%;min-width:0;height:28px;padding:0 6px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:calc(.82rem * var(--ui-scale));line-height:1.2;background:#fff;color:var(--text);-webkit-appearance:none;appearance:none}
+    .date-trigger-btn{display:flex;align-items:center;justify-content:center;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    select{padding-right:17px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 4px center;background-size:11px}
+    #aplikasiSelect{text-align:center;text-align-last:center;padding:0 16px 0 14px}
+    select:focus,input:focus,.date-trigger-btn:focus{outline:none;border-color:var(--blue)}
+    .radio-group{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%}
+    .radio-option input{display:none}
+    .radio-label{display:flex;align-items:center;justify-content:center;width:100%;height:28px;padding:0 2px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:calc(.74rem * var(--ui-scale));cursor:pointer;background:#f8fafc;color:#475569;white-space:nowrap}
+    .radio-option input:checked+.radio-label.transfer{background:#eff6ff;border-color:var(--blue);color:var(--blue)}
+    .radio-option input:checked+.radio-label.tarik{background:#fef2f2;border-color:var(--red);color:var(--red)}
+    .input-currency{height:44px!important;font-size:calc(1.38rem * var(--ui-scale))!important;text-align:center;letter-spacing:.4px;padding:0 10px!important}
+    .pelanggan-wrap{position:relative;width:100%}
+    .input-pelanggan{height:32px!important;font-size:calc(.86rem * var(--ui-scale))!important;text-align:center;padding:0 8px!important}
+    .input-pelanggan::placeholder{font-weight:700;color:#94a3b8}
+    .pelanggan-suggest-list{display:none;position:absolute;top:calc(100% + 1px);left:0;width:45%;min-width:130px;max-height:120px;background:#fff;border:1.5px solid var(--blue);border-radius:6px;box-shadow:0 4px 12px rgba(15,23,42,.14);overflow-y:auto;z-index:250}
+    .pelanggan-suggest-list.open{display:block}
+    .pelanggan-suggest-item{height:24px;padding:0 8px;font-size:calc(.78rem * var(--ui-scale));border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;align-items:center}
+    .pelanggan-suggest-item:last-child{border-bottom:none}
+    .pelanggan-suggest-item:active{background:#eff6ff;color:var(--blue-dark)}
+    .pelanggan-suggest-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .profit-input{height:28px!important;font-size:calc(.84rem * var(--ui-scale))!important;font-weight:900;text-align:center;padding:0 4px!important;color:var(--green)!important;background:#f0fdf4!important;border-color:#86efac!important}
+    #trxForm,#rekapForm{display:flex;flex-direction:column}
+    .submit-action-row{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:34px}
+    .btn-submit{width:fit-content;min-width:170px;max-width:calc(100% - 82px);height:34px;padding:0 18px;background:linear-gradient(135deg,var(--blue),var(--red));color:#fff;border:none;border-radius:7px;font-size:calc(.84rem * var(--ui-scale));letter-spacing:.3px;cursor:pointer;white-space:nowrap}
+    .btn-submit:disabled{opacity:.6}
+    .btn-reset-state{position:absolute;right:0;top:50%;transform:translateY(-50%);width:34px;height:34px;border:1.5px solid #cbd5e1;border-radius:7px;background:#f8fafc;color:var(--blue-dark);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+    .btn-reset-state:disabled{opacity:.45;cursor:not-allowed}
+    .filter-row-1{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.95fr) minmax(0,.92fr) minmax(0,.92fr);gap:4px;margin-bottom:8px;width:100%}
+    .search-filter-wrap,.date-filter-wrap,.app-filter-wrap{position:relative;width:100%;min-width:0;display:flex;align-items:center}
+    .search-filter-wrap input[type="text"],.filter-row-1 .date-trigger-btn,.filter-row-1 select{height:28px;font-size:calc(.76rem * var(--ui-scale))}
+    .search-filter-wrap input[type="text"]{text-align:center}
+    .search-filter-wrap.has-value input[type="text"]{padding-right:19px;text-align:left}
+    .search-filter-wrap input[type="text"]::placeholder{color:#64748b;text-align:center}
+    .date-filter-wrap.has-value .date-trigger-btn,.app-filter-wrap.has-value select{padding-right:21px}
+    .app-filter-wrap.has-value select{background-image:none}
+    .btn-clear-filter{display:none;position:absolute;right:3px;top:50%;transform:translateY(-50%);width:16px;height:16px;border:none;border-radius:50%;background:#fee2e2;color:var(--red);font-size:.68rem;font-weight:900;align-items:center;justify-content:center;cursor:pointer;z-index:2}
+    .search-filter-wrap.has-value .btn-clear-filter,.date-filter-wrap.has-value .btn-clear-filter,.app-filter-wrap.has-value .btn-clear-filter{display:flex}
+    .trx-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:5px;width:100%;contain:content}
+    .trx-item{width:100%;border:1px solid var(--border);border-radius:7px;padding:7px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px;background:#fff}
+    .trx-left{min-width:0;flex:1}
+    .trx-top{display:flex;align-items:center;gap:5px}
+    .badge{font-size:calc(.68rem * var(--ui-scale));font-weight:900;padding:1px 5px;border-radius:4px;text-transform:uppercase}
+    .badge-transfer{background:#dbeafe;color:var(--blue-dark)}
+    .badge-tarik{background:#fee2e2;color:#991b1b}
+    .rekap-date-box{min-width:34px;height:28px;padding:0 7px;border-radius:6px;background:#dbeafe;color:var(--blue-dark);font-size:calc(.95rem * var(--ui-scale));font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+    .rekap-stacked-lines{display:flex;flex-direction:column;gap:2px;min-width:0}
+    .rekap-stack-row{font-size:calc(.82rem * var(--ui-scale));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .trx-time{font-size:calc(.75rem * var(--ui-scale));color:#475569}
+    .trx-bottom{margin-top:3px;font-size:calc(.84rem * var(--ui-scale));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .trx-right{display:flex;align-items:center;gap:5px;flex-shrink:0}
+    .trx-profit{font-weight:900;font-size:calc(.86rem * var(--ui-scale));color:var(--green);white-space:nowrap}
+    .btn-del,.btn-edit-rekap{border:none;padding:4px 7px;border-radius:5px;font-size:calc(.72rem * var(--ui-scale));cursor:pointer}
+    .btn-del{background:#fee2e2;color:var(--red)}
+    .btn-edit-rekap{background:#dbeafe;color:var(--blue-dark)}
+    .btn-edit-rekap.editing{background:#fef3c7;color:#92400e}
+    .card.rekap-locked{background:#f8fafc;border:1.5px solid #cbd5e1}
+    .input-laba-nom.locked-field,.inline-add-dompet-inp:disabled,.btn-inline-add:disabled,.btn-inline-del:disabled{opacity:.6;cursor:not-allowed!important}
+    .btn-submit.locked-btn{background:#94a3b8!important;cursor:not-allowed;opacity:.9}
+    .btn-submit.edit-mode-btn{background:linear-gradient(135deg,#d97706,#b45309)!important}
+    .rekap-lock-banner{display:none;margin-bottom:6px;padding:5px 8px;border-radius:6px;background:#eff6ff;border:1px solid #bfdbfe;color:var(--blue-dark);font-size:calc(.73rem * var(--ui-scale));text-align:center}
+    .rekap-lock-banner.visible{display:block}
+    .rekap-lock-banner.edit-mode{background:#fffbeb;border-color:#fcd34d;color:#92400e;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left}
+    .rekap-edit-date-btn{height:22px;padding:0 7px;border-radius:5px;border:1.5px solid #d97706;background:#fff;color:#92400e;font-size:.72rem;font-weight:900;cursor:pointer;white-space:nowrap}
+    .summary-3-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:6px;width:100%}
+    .sum-box{background:var(--card);border-radius:9px;padding:6px 5px;box-shadow:0 1px 4px rgba(0,0,0,.06);text-align:center;min-width:0}
+    .sum-label{font-size:calc(.68rem * var(--ui-scale));color:#475569;text-transform:uppercase;margin-bottom:2px}
+    .sum-val{font-size:calc(.84rem * var(--ui-scale));font-weight:900;color:var(--green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .input-laba-nom{height:32px!important;font-size:calc(.96rem * var(--ui-scale))!important;font-weight:900!important;text-align:center;padding:0 6px!important}
+    .input-laba-nom.tabungan-inp{border-color:#fcd34d!important;background:#fffbeb!important;color:#92400e!important}
+    .inline-omzet-box{background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:8px;padding:6px 7px;margin-bottom:7px}
+    .inline-omzet-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;cursor:pointer;user-select:none}
+    .inline-omzet-box.collapsed .inline-omzet-head{margin-bottom:0}
+    .inline-omzet-box.collapsed .inline-dompet-grid,.inline-omzet-box.collapsed .inline-add-bar{display:none!important}
+    .inline-omzet-title-btn{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:1;font-size:calc(.83rem * var(--ui-scale));font-weight:900;color:var(--blue-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .inline-omzet-caret{font-size:.66rem;transition:transform .15s;display:inline-block;flex-shrink:0}
+    .inline-omzet-box.collapsed .inline-omzet-caret{transform:rotate(-90deg)}
+    .inline-omzet-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
+    .btn-inline-copy,.btn-inline-add{height:22px;padding:0 7px;border-radius:5px;border:1px solid #93c5fd;background:#fff;color:var(--blue-dark);font-size:calc(.68rem * var(--ui-scale));font-weight:900;cursor:pointer;white-space:nowrap}
+    .btn-inline-copy:active,.btn-inline-add:active{background:#dbeafe}
+    .inline-dompet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+    .inline-dompet-cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:1.5px solid #93c5fd;border-radius:6px;padding:4px 22px 4px 6px;gap:2px;min-width:0;text-align:center}
+    .inline-dompet-lbl{width:100%;font-size:calc(.68rem * var(--ui-scale));font-weight:900;color:var(--blue-dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+    .inline-dompet-val{width:100%;font-size:calc(.88rem * var(--ui-scale));font-weight:900;color:var(--text);border-top:1px dashed #e2e8f0;padding-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+    .btn-inline-del{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:4px;border:none;font-size:.66rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:#fee2e2;color:var(--red)}
+    .inline-add-bar{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto auto;gap:4px;margin-top:5px;align-items:center}
+    .inline-add-bar.open{display:grid}
+    .inline-add-dompet-sel{height:26px!important;font-size:.74rem!important;font-weight:900!important;background-color:#fff!important;padding:0 16px 0 6px!important;text-align:center;text-align-last:center}
+    .inline-add-dompet-inp{height:26px!important;font-size:.82rem!important;font-weight:900!important;text-align:right;background:#fff!important;padding:0 6px!important;caret-color:var(--blue)}
+    .laba-calc-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:6px 10px;margin-bottom:7px;flex-wrap:wrap}
+    .laba-calc-bar.loss{background:#fef2f2;border-color:#fca5a5}
+    .laba-calc-item,.laba-calc-untung{font-size:calc(.83rem * var(--ui-scale));font-weight:900;color:#334155;white-space:nowrap}
+    .cal-overlay,.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:1000;align-items:center;justify-content:center;padding:14px}
+    .cal-box,.modal-box{background:#fff;width:100%;border-radius:12px;padding:13px;box-shadow:0 8px 24px rgba(0,0,0,.22);border:1.5px solid var(--border)}
+    .cal-box{max-width:296px;padding:11px}
+    .cal-header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+    .cal-title{font-size:.9rem;font-weight:900;color:var(--blue-dark)}
+    .cal-nav-btn{width:28px;height:28px;border-radius:6px;border:1.5px solid #cbd5e1;background:#f8fafc;font-weight:900;cursor:pointer}
+    .cal-weekdays,.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+    .cal-weekday{font-size:.68rem;color:#64748b;padding:2px 0}
+    .cal-day-btn{height:32px;border:1px solid transparent;border-radius:6px;background:#f8fafc;font-size:.8rem;cursor:pointer}
+    .cal-day-btn.empty{background:transparent;pointer-events:none}
+    .cal-day-btn.today{border-color:var(--blue);color:var(--blue)}
+    .cal-day-btn.selected{background:linear-gradient(135deg,var(--blue-dark),var(--blue));color:#fff}
+    .cal-footer,.modal-actions{display:flex;gap:8px;margin-top:10px}
+    .cal-today-btn,.cal-close-btn,.btn-cancel,.btn-confirm{flex:1;height:34px;border-radius:6px;font-size:.8rem;font-weight:900;cursor:pointer;border:none}
+    .cal-today-btn{background:#eff6ff;color:var(--blue-dark);border:1px solid #bfdbfe}
+    .cal-close-btn,.btn-cancel{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
+    .btn-confirm.danger{background:var(--red);color:#fff}
+    .modal-box{max-width:280px;text-align:center}
+    .empty-state{text-align:center;padding:14px;color:#475569;font-size:.82rem;font-weight:500}
+    @media(min-width:768px){.container,.nav-tabs{max-width:760px;margin:0 auto}}
   </style>
 </head>
 <body>
-<div class="app-shell">
-  <header>
-    <div class="brand">ULE CELL <span>v2.5</span></div>
-    <div class="hdr-actions">
-      <button type="button" class="hdr-btn" onclick="openModalSetting()">Modal Awal</button>
-      <button type="button" class="hdr-btn" onclick="syncNow()">↻ Sync</button>
-      <span id="connDot" class="status-dot" title="Status Koneksi"></span>
-    </div>
-  </header>
-
-  <div class="summary-strip">
-    <div class="sum-box">
-      <div class="sum-label" id="sumLbl1">SALDO</div>
-      <div class="sum-val c-blue" id="sumVal1">Rp 0</div>
-    </div>
-    <div class="sum-box">
-      <div class="sum-label" id="sumLbl2">BULAN INI</div>
-      <div class="sum-val c-green" id="sumVal2">Rp 0</div>
-    </div>
-    <div class="sum-box">
-      <div class="sum-label" id="sumLbl3">TAHUN INI</div>
-      <div class="sum-val c-green" id="sumVal3">Rp 0</div>
-    </div>
+  <div class="header">
+    <h1>BUKU TRANSAKSI • ULE CELL</h1>
+    <span class="live-clock" id="liveClock">--/--/---- --:--</span>
   </div>
 
-  <div class="view-container">
-    <!-- TAB TRX -->
-    <section id="viewTrx" class="view-panel">
-      <div class="form-card">
-        <div class="grid-2">
-          <div class="field">
-            <label>Kategori</label>
-            <select id="trxKategori">
-              <option value="Tarik Tunai">Tarik Tunai</option>
-              <option value="Transfer">Transfer</option>
-              <option value="Pulsa / Data">Pulsa / Data</option>
-              <option value="PPOB / Tagihan">PPOB / Tagihan</option>
-              <option value="Top Up E-Wallet">Top Up E-Wallet</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Channel</label>
-            <select id="trxChannel">
-              <option value="BRIMO">BRIMO</option>
-              <option value="DANA">DANA</option>
-              <option value="NOBU">NOBU</option>
-              <option value="MARLINDO">MARLINDO</option>
-              <option value="LIVIN">LIVIN</option>
-              <option value="BUKU WARUNG">BUKU WARUNG</option>
-              <option value="CASH">CASH</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid-2" style="margin-top:6px;">
-          <div class="field">
-            <label>Nominal (Rp)</label>
-            <input type="text" inputmode="numeric" id="trxNominal" placeholder="0" oninput="onNumInput(this)" />
-          </div>
-          <div class="field">
-            <label>Admin / Fee (Rp)</label>
-            <input type="text" inputmode="numeric" id="trxAdmin" placeholder="0" oninput="onNumInput(this)" />
-          </div>
-        </div>
-        <div class="field" style="margin-top:6px;">
-          <label>Catatan (Opsional)</label>
-          <input type="text" id="trxCatatan" placeholder="Nama / keterangan singkat" />
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn btn-primary" onclick="submitTrx()">Simpan Transaksi</button>
-        </div>
-      </div>
-
-      <div class="list-header">
-        <span>TRANSAKSI HARI INI</span>
-        <span id="trxCount">0 trx</span>
-      </div>
-      <div class="scroll-list" id="trxList"></div>
-    </section>
-
-    <!-- TAB LABA -->
-    <section id="viewLaba" class="view-panel active">
-      <div class="form-card">
-        <input type="hidden" id="editLabaRow" value="" />
-        <input type="hidden" id="editLabaWaktu" value="" />
-        <div class="grid-2">
-          <div class="field">
-            <label>Tabungan (Rp)</label>
-            <input type="text" inputmode="numeric" id="inTabungan" placeholder="0" oninput="onNumInput(this); updateLabaPreview()" />
-          </div>
-          <div class="field">
-            <label>Tarik Saldo (Rp)</label>
-            <input type="text" inputmode="numeric" id="inTarikSaldo" placeholder="0" oninput="onNumInput(this); updateLabaPreview()" />
-          </div>
-        </div>
-
-        <div class="dompet-bar">
-          <div>
-            <span style="font-size:10px;color:var(--muted);font-weight:600;">Omzet Dompet:</span>
-            <strong id="lblTotalOmzet" style="margin-left:4px;color:var(--primary);">Rp 0</strong>
-          </div>
-          <button type="button" class="btn btn-sec btn-sm" onclick="openDompetModal()">+ Dompet</button>
-        </div>
-        <div class="dompet-chips" id="dompetChips"></div>
-
-        <div class="preview-bar">
-          <div>
-            <div class="pv-lbl">SALDO</div>
-            <div class="pv-val c-blue" id="pvSaldo">Rp 0</div>
-          </div>
-          <div>
-            <div class="pv-lbl">MODAL</div>
-            <div class="pv-val" id="pvModal">Rp 0</div>
-          </div>
-          <div>
-            <div class="pv-lbl" id="pvUntungLbl">UNTUNG</div>
-            <div class="pv-val c-green" id="pvUntung">Rp 0</div>
-          </div>
-        </div>
-
-        <div class="btn-row">
-          <button type="button" class="btn btn-primary" id="btnSaveLaba" onclick="submitLaba()">Simpan Rekap Laba</button>
-          <button type="button" class="btn btn-sec" id="btnCancelEdit" style="display:none;" onclick="resetLabaForm()">Batal</button>
-        </div>
-      </div>
-
-      <div class="list-header">
-        <span>RIWAYAT LABA</span>
-        <span id="labaCount">0 data</span>
-      </div>
-      <div class="scroll-list" id="labaList"></div>
-    </section>
-  </div>
-
-  <footer>
-    <button class="nav-btn" id="navTrx" onclick="switchTab('trx')">TRX</button>
-    <button class="nav-btn active" id="navLaba" onclick="switchTab('laba')">LABA</button>
-  </footer>
-</div>
-
-<!-- MODAL RINCIAN DOMPET -->
-<div class="modal-backdrop" id="dompetModal">
-  <div class="modal-box">
-    <div class="modal-title">Tambah Rincian Dompet</div>
-    <div class="field">
-      <label>Pilih Dompet / Channel</label>
-      <select id="selDompet">
-        <option value="BRIMO">BRIMO</option>
-        <option value="DANA">DANA</option>
-        <option value="NOBU">NOBU</option>
-        <option value="MARLINDO">MARLINDO</option>
-        <option value="LIVIN">LIVIN</option>
-        <option value="BUKU WARUNG">BUKU WARUNG</option>
-        <option value="CASH">CASH</option>
-      </select>
-    </div>
-    <div class="field" style="margin-top:8px;">
-      <label>Nominal (Rp)</label>
-      <input type="text" inputmode="numeric" id="inDompetNominal" placeholder="0" oninput="onNumInput(this)" />
-    </div>
-    <div class="btn-row" style="margin-top:10px;">
-      <button type="button" class="btn btn-sec" style="flex:1;" onclick="closeDompetModal()">Tutup</button>
-      <button type="button" class="btn btn-primary" style="flex:1;" onclick="addDompetItem()">Tambahkan</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL EDIT MODAL AWAL -->
-<div class="modal-backdrop" id="modalSettingBox">
-  <div class="modal-box">
-    <div class="modal-title">Pengaturan Modal Awal</div>
-    <div class="field">
-      <label>Modal Awal Dasar (Rp)</label>
-      <input type="text" inputmode="numeric" id="inModalAwal" placeholder="1.000.000" oninput="onNumInput(this)" />
-    </div>
-    <div class="btn-row" style="margin-top:10px;">
-      <button type="button" class="btn btn-sec" style="flex:1;" onclick="closeModalSetting()">Batal</button>
-      <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveModalAwal()">Simpan</button>
-    </div>
-  </div>
-</div>
-
-<script>
-  // Tempelkan URL Web App Apps Script (/exec) Anda di sini:
-  const GAS_API_URL = 'PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE';
-  const STORAGE_KEY = 'ulecell_rekap_cache_v25';
-
-  let state = {
-    modalAwal: 1000000,
-    laba: [],
-    trx: []
-  };
-  let currentTab = 'laba';
-  let dompetItems = [];
-
-  function formatRp(num) {
-    const n = Math.round(Number(num) || 0);
-    const sign = n < 0 ? '-' : '';
-    return sign + 'Rp ' + Math.abs(n).toLocaleString('id-ID');
-  }
-
-  function formatRibuan(num) {
-    const n = Math.round(Number(num) || 0);
-    return n === 0 ? '' : n.toLocaleString('id-ID');
-  }
-
-  function parseAngka(str) {
-    if (typeof str === 'number') return str;
-    const clean = String(str || '').replace(/[^0-9]/g, '');
-    return Number(clean) || 0;
-  }
-
-  function onNumInput(el) {
-    const raw = el.value.replace(/[^0-9]/g, '');
-    el.value = raw ? Number(raw).toLocaleString('id-ID') : '';
-  }
-
-  function todayKey() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }
-
-  function yesterdayKey() {
-    const d = new Date();
-    d.setDate(d.getDate() - 1);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  }
-
-  function loadCache() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) state = JSON.parse(raw);
-    } catch (e) {}
-    renderAll();
-  }
-
-  function saveCache() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
-  }
-
-  async function apiCall(payload) {
-    const dot = document.getElementById('connDot');
-    if (!GAS_API_URL || GAS_API_URL.includes('PASTE_YOUR_APPS_SCRIPT')) {
-      dot.classList.add('offline');
-      return null;
-    }
-    try {
-      const res = await fetch(GAS_API_URL, {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (data && data.status === 'success') {
-        state = {
-          modalAwal: data.modalAwal,
-          laba: data.laba || [],
-          trx: data.trx || []
-        };
-        saveCache();
-        dot.classList.remove('offline');
-        return data;
-      } else {
-        alert(data.message || 'Gagal memproses data');
-        return null;
-      }
-    } catch (err) {
-      dot.classList.add('offline');
-      return null;
-    }
-  }
-
-  async function syncNow() {
-    const res = await apiCall({ action: 'getInitData' });
-    if (res) renderAll();
-  }
-
-  function switchTab(tab) {
-    currentTab = tab;
-    document.getElementById('viewTrx').classList.toggle('active', tab === 'trx');
-    document.getElementById('navTrx').classList.toggle('active', tab === 'trx');
-    document.getElementById('viewLaba').classList.toggle('active', tab === 'laba');
-    document.getElementById('navLaba').classList.toggle('active', tab === 'laba');
-    renderSummary();
-  }
-
-  function getPrevLabaRecord() {
-    const editRow = Number(document.getElementById('editLabaRow').value) || 0;
-    const list = state.laba || [];
-    if (list.length === 0) return null;
-    if (editRow > 0) {
-      const idx = list.findIndex(item => Number(item.row) === editRow);
-      if (idx <= 0) return null;
-      return list[idx - 1];
-    }
-    return list[list.length - 1];
-  }
-
-  function updateLabaPreview() {
-    const tabungan = parseAngka(document.getElementById('inTabungan').value);
-    const tarikSaldo = parseAngka(document.getElementById('inTarikSaldo').value);
-    const omzet = dompetItems.reduce((acc, it) => acc + (Number(it.nominal) || 0), 0);
-    document.getElementById('lblTotalOmzet').textContent = formatRp(omzet);
-
-    const prev = getPrevLabaRecord();
-    let saldo = 0;
-    let untung = 0;
-
-    if (!prev) {
-      // HARI PERTAMA: Untung = Omzet - Saldo (tanpa + Tarik Saldo)
-      saldo = (Number(state.modalAwal) || 0) - tarikSaldo + tabungan;
-      untung = omzet - saldo;
-    } else {
-      // HARI KE-2 DST.: Untung = Omzet - Saldo + Tarik Saldo Hari Ini
-      saldo = (Number(prev.omzet) || 0) - tarikSaldo - (Number(prev.tabungan) || 0) + tabungan;
-      untung = omzet - saldo + tarikSaldo;
-    }
-
-    const modal = saldo - tabungan;
-
-    document.getElementById('pvSaldo').textContent = formatRp(saldo);
-    document.getElementById('pvModal').textContent = formatRp(modal);
-    const elUntung = document.getElementById('pvUntung');
-    elUntung.textContent = (untung >= 0 ? '+' : '') + formatRp(untung);
-    elUntung.className = 'pv-val ' + (untung >= 0 ? 'c-green' : 'c-red');
-  }
-
-  function openDompetModal() {
-    document.getElementById('inDompetNominal').value = '';
-    document.getElementById('dompetModal').classList.add('open');
-    setTimeout(() => document.getElementById('inDompetNominal').focus(), 80);
-  }
-
-  function closeDompetModal() {
-    document.getElementById('dompetModal').classList.remove('open');
-  }
-
-  function addDompetItem() {
-    const channel = document.getElementById('selDompet').value;
-    const nominal = parseAngka(document.getElementById('inDompetNominal').value);
-    if (nominal <= 0) return;
-
-    const existing = dompetItems.find(d => d.channel === channel);
-    if (existing) {
-      existing.nominal += nominal;
-    } else {
-      dompetItems.push({ channel, nominal });
-    }
-    renderDompetChips();
-    updateLabaPreview();
-    closeDompetModal();
-  }
-
-  function removeDompetItem(idx) {
-    dompetItems.splice(idx, 1);
-    renderDompetChips();
-    updateLabaPreview();
-  }
-
-  function renderDompetChips() {
-    const box = document.getElementById('dompetChips');
-    box.innerHTML = dompetItems.map((d, i) => `
-      <span class="chip">
-        ${d.channel}: <strong>${Number(d.nominal).toLocaleString('id-ID')}</strong>
-        <button type="button" onclick="removeDompetItem(${i})">×</button>
-      </span>
-    `).join('');
-  }
-
-  function resetLabaForm() {
-    document.getElementById('editLabaRow').value = '';
-    document.getElementById('editLabaWaktu').value = '';
-    document.getElementById('inTarikSaldo').value = '';
-    dompetItems = [];
-
-    const list = state.laba || [];
-    const last = list.length ? list[list.length - 1] : null;
-    if (last && last.dateKey !== todayKey()) {
-      document.getElementById('inTabungan').value = formatRibuan(last.tabungan);
-    } else {
-      document.getElementById('inTabungan').value = '';
-    }
-
-    document.getElementById('btnSaveLaba').textContent = 'Simpan Rekap Laba';
-    document.getElementById('btnCancelEdit').style.display = 'none';
-    renderDompetChips();
-    updateLabaPreview();
-  }
-
-  function editLaba(row) {
-    const item = (state.laba || []).find(x => Number(x.row) === Number(row));
-    if (!item) return;
-    document.getElementById('editLabaRow').value = item.row;
-    document.getElementById('editLabaWaktu').value = item.waktu;
-    document.getElementById('inTabungan').value = formatRibuan(item.tabungan);
-    document.getElementById('inTarikSaldo').value = formatRibuan(item.tarikSaldo);
-    dompetItems = Array.isArray(item.rincian) && item.rincian.length
-      ? item.rincian.map(r => ({ channel: r.channel, nominal: Number(r.nominal) || 0 }))
-      : (item.omzet > 0 ? [{ channel: 'TOTAL', nominal: item.omzet }] : []);
-
-    document.getElementById('btnSaveLaba').textContent = 'Update Rekap';
-    document.getElementById('btnCancelEdit').style.display = 'inline-block';
-    renderDompetChips();
-    updateLabaPreview();
-  }
-
-  async function deleteLabaItem(row) {
-    const kode = Math.floor(10 + Math.random() * 90);
-    const input = prompt(`Hapus rekap laba ini? Ketik angka ${kode} untuk konfirmasi:`);
-    if (String(input).trim() !== String(kode)) return;
-
-    const res = await apiCall({ action: 'deleteLaba', row: row });
-    if (res) {
-      resetLabaForm();
-      renderAll();
-    } else {
-      state.laba = state.laba.filter(x => Number(x.row) !== Number(row));
-      recalcLocalLaba();
-      saveCache();
-      resetLabaForm();
-      renderAll();
-    }
-  }
-
-  function recalcLocalLaba() {
-    let prev = null;
-    state.laba.forEach((item, idx) => {
-      item.row = idx + 2;
-      if (!prev) {
-        item.saldo = (Number(state.modalAwal) || 0) - item.tarikSaldo + item.tabungan;
-        item.modal = item.saldo - item.tabungan;
-        item.untung = item.omzet - item.saldo;
-      } else {
-        item.saldo = prev.omzet - item.tarikSaldo - prev.tabungan + item.tabungan;
-        item.modal = item.saldo - item.tabungan;
-        item.untung = item.omzet - item.saldo + item.tarikSaldo;
-      }
-      prev = item;
-    });
-  }
-
-  async function submitLaba() {
-    const tabungan = parseAngka(document.getElementById('inTabungan').value);
-    const tarikSaldo = parseAngka(document.getElementById('inTarikSaldo').value);
-    const omzet = dompetItems.reduce((acc, it) => acc + (Number(it.nominal) || 0), 0);
-    const editRow = Number(document.getElementById('editLabaRow').value) || 0;
-    const editWaktu = document.getElementById('editLabaWaktu').value;
-
-    if (omzet <= 0) {
-      alert('Masukkan rincian omzet dompet terlebih dahulu.');
-      return;
-    }
-
-    const payload = {
-      action: 'saveLaba',
-      row: editRow,
-      waktu: editWaktu || new Date().toISOString(),
-      tabungan,
-      omzet,
-      tarikSaldo,
-      rincian: dompetItems
-    };
-
-    const res = await apiCall(payload);
-    if (res) {
-      resetLabaForm();
-      renderAll();
-    } else {
-      const dk = todayKey();
-      if (editRow > 0) {
-        const target = state.laba.find(x => Number(x.row) === editRow);
-        if (target) {
-          target.tabungan = tabungan;
-          target.omzet = omzet;
-          target.tarikSaldo = tarikSaldo;
-          target.rincian = dompetItems.slice();
-        }
-      } else {
-        state.laba.push({
-          row: state.laba.length + 2,
-          waktu: new Date().toISOString(),
-          dateKey: dk,
-          tabungan, modal: 0, saldo: 0, omzet, untung: 0, tarikSaldo,
-          rincian: dompetItems.slice()
-        });
-      }
-      recalcLocalLaba();
-      saveCache();
-      resetLabaForm();
-      renderAll();
-    }
-  }
-
-  async function submitTrx() {
-    const kategori = document.getElementById('trxKategori').value;
-    const channel = document.getElementById('trxChannel').value;
-    const nominal = parseAngka(document.getElementById('trxNominal').value);
-    const admin = parseAngka(document.getElementById('trxAdmin').value);
-    const catatan = document.getElementById('trxCatatan').value.trim();
-
-    if (nominal <= 0) {
-      alert('Nominal transaksi harus diisi.');
-      return;
-    }
-
-    const payload = {
-      action: 'saveTrx',
-      id: 'TRX-' + Date.now(),
-      waktu: new Date().toISOString(),
-      kategori, channel, nominal, admin, catatan
-    };
-
-    const res = await apiCall(payload);
-    if (res) {
-      document.getElementById('trxNominal').value = '';
-      document.getElementById('trxAdmin').value = '';
-      document.getElementById('trxCatatan').value = '';
-      renderAll();
-    } else {
-      state.trx.push({
-        row: state.trx.length + 2,
-        id: payload.id,
-        waktu: payload.waktu,
-        dateKey: todayKey(),
-        kategori, channel, nominal, admin, catatan
-      });
-      saveCache();
-      document.getElementById('trxNominal').value = '';
-      document.getElementById('trxAdmin').value = '';
-      document.getElementById('trxCatatan').value = '';
-      renderAll();
-    }
-  }
-
-  async function deleteTrxItem(row) {
-    const kode = Math.floor(10 + Math.random() * 90);
-    const input = prompt(`Hapus transaksi ini? Ketik angka ${kode} untuk konfirmasi:`);
-    if (String(input).trim() !== String(kode)) return;
-
-    const res = await apiCall({ action: 'deleteTrx', row });
-    if (res) {
-      renderAll();
-    } else {
-      state.trx = state.trx.filter(x => Number(x.row) !== Number(row));
-      saveCache();
-      renderAll();
-    }
-  }
-
-  function openModalSetting() {
-    document.getElementById('inModalAwal').value = formatRibuan(state.modalAwal);
-    document.getElementById('modalSettingBox').classList.add('open');
-  }
-
-  function closeModalSetting() {
-    document.getElementById('modalSettingBox').classList.remove('open');
-  }
-
-  async function saveModalAwal() {
-    const val = parseAngka(document.getElementById('inModalAwal').value);
-    const res = await apiCall({ action: 'updateModalAwal', modalAwal: val });
-    if (res) {
-      renderAll();
-      closeModalSetting();
-    } else {
-      state.modalAwal = val;
-      recalcLocalLaba();
-      saveCache();
-      renderAll();
-      closeModalSetting();
-    }
-  }
-
-  function renderSummary() {
-    const now = new Date();
-    const curMonth = now.getMonth();
-    const curYear = now.getFullYear();
-    const tKey = todayKey();
-
-    if (currentTab === 'trx') {
-      const todayTrx = (state.trx || []).filter(t => t.dateKey === tKey);
-      const totNominal = todayTrx.reduce((a, b) => a + (Number(b.nominal) || 0), 0);
-      const totAdmin = todayTrx.reduce((a, b) => a + (Number(b.admin) || 0), 0);
-
-      document.getElementById('sumLbl1').textContent = 'TRX HARI INI';
-      document.getElementById('sumVal1').textContent = todayTrx.length + ' Trx';
-      document.getElementById('sumLbl2').textContent = 'NOMINAL TRX';
-      document.getElementById('sumVal2').textContent = formatRp(totNominal);
-      document.getElementById('sumLbl3').textContent = 'ADMIN / FEE';
-      document.getElementById('sumVal3').textContent = formatRp(totAdmin);
-      return;
-    }
-
-    const list = state.laba || [];
-    const last = list.length ? list[list.length - 1] : null;
-    const saldoAktif = last ? last.saldo : state.modalAwal;
-
-    let bulanIni = 0;
-    let tahunIni = 0;
-    list.forEach(item => {
-      const d = new Date(item.waktu);
-      if (!isNaN(d.getTime())) {
-        if (d.getFullYear() === curYear) {
-          tahunIni += Number(item.untung) || 0;
-          if (d.getMonth() === curMonth) {
-            bulanIni += Number(item.untung) || 0;
-          }
-        }
-      }
-    });
-
-    document.getElementById('sumLbl1').textContent = 'SALDO';
-    document.getElementById('sumVal1').textContent = formatRp(saldoAktif);
-    document.getElementById('sumLbl2').textContent = 'BULAN INI';
-    document.getElementById('sumVal2').textContent = formatRp(bulanIni);
-    document.getElementById('sumLbl3').textContent = 'TAHUN INI';
-    document.getElementById('sumVal3').textContent = formatRp(tahunIni);
-  }
-
-  function renderLabaList() {
-    const list = state.laba || [];
-    const container = document.getElementById('labaList');
-    document.getElementById('labaCount').textContent = `${list.length} data`;
-
-    const tKey = todayKey();
-    const yKey = yesterdayKey();
-    const bulanSingkat = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-
-    const reversed = list.map((item, idx) => ({
-      item,
-      prev: idx > 0 ? list[idx - 1] : null
-    })).reverse();
-
-    container.innerHTML = reversed.map(({ item, prev }) => {
-      const d = new Date(item.waktu);
-      const tgl = isNaN(d.getTime()) ? '--' : String(d.getDate()).padStart(2, '0');
-      const bln = isNaN(d.getTime()) ? '' : bulanSingkat[d.getMonth()];
-
-      const refModal = prev ? prev.modal : state.modalAwal;
-      const refTab = prev ? prev.tabungan : 0;
-
-      const canEdit = (item.dateKey === tKey || item.dateKey === yKey);
-      const canDelete = (item.dateKey === tKey);
-
-      const uClass = item.untung >= 0 ? 'c-green' : 'c-red';
-      const uSign = item.untung >= 0 ? '+' : '';
-
-      return `
-        <div class="item-row">
-          <div class="date-box">${tgl}<small>${bln}</small></div>
-          <div class="item-mid">
-            <div class="item-title">Modal ${formatRp(refModal)} • Tab ${formatRp(refTab)}</div>
-            <div class="item-sub">Omzet ${formatRp(item.omzet)} • Tarik ${formatRp(item.tarikSaldo)}</div>
-          </div>
-          <div class="item-right">
-            <div class="item-amt ${uClass}">${uSign}${formatRp(item.untung)}</div>
-            <div class="item-actions">
-              ${canEdit ? `<button class="act-btn" onclick="editLaba(${item.row})">Edit</button>` : ''}
-              ${canDelete ? `<button class="act-btn del" onclick="deleteLabaItem(${item.row})">Hapus</button>` : ''}
+  <div class="container">
+    <!-- TAB 1: TRX -->
+    <div class="tab-pane active" id="paneTrx">
+      <div class="profit-banner"><div class="profit-value" id="totalUntungHariIni">Rp 0</div></div>
+
+      <div class="card">
+        <form id="trxForm" onsubmit="submitTransaksi(event)">
+          <div class="form-row-3">
+            <div>
+              <label for="aplikasiSelect" class="form-label-center">Aplikasi</label>
+              <select id="aplikasiSelect" required onchange="simpanPreferensiTrx();perbaruiKeuntungan();simpanDraftOtomatis()"></select>
+            </div>
+            <div>
+              <label class="form-label-center">Jenis Transaksi</label>
+              <div class="radio-group">
+                <div class="radio-option">
+                  <input type="radio" id="jenisTarik" name="jenisTrx" value="Tarik" checked onchange="simpanPreferensiTrx();perbaruiKeuntungan();simpanDraftOtomatis()">
+                  <label for="jenisTarik" class="radio-label tarik">Tarik</label>
+                </div>
+                <div class="radio-option">
+                  <input type="radio" id="jenisTransfer" name="jenisTrx" value="Transfer" onchange="simpanPreferensiTrx();perbaruiKeuntungan();simpanDraftOtomatis()">
+                  <label for="jenisTransfer" class="radio-label transfer">Transfer</label>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label for="keuntunganInput" class="form-label-center">Biaya Jasa (Rp)</label>
+              <input type="text" id="keuntunganInput" class="profit-input" inputmode="numeric" value="0" oninput="formatInputRibuan(this);simpanDraftOtomatis()" onkeydown="tutupKeyboardEnter(event)">
             </div>
           </div>
-        </div>
-      `;
-    }).join('');
-  }
 
-  function renderTrxList() {
-    const tKey = todayKey();
-    const todayTrx = (state.trx || []).filter(t => t.dateKey === tKey).slice().reverse();
-    document.getElementById('trxCount').textContent = `${todayTrx.length} trx`;
-
-    document.getElementById('trxList').innerHTML = todayTrx.map(t => `
-      <div class="item-row">
-        <div class="item-mid">
-          <div class="item-title">${t.kategori} • ${t.channel}</div>
-          <div class="item-sub">Admin ${formatRp(t.admin)}${t.catatan ? ' • ' + t.catatan : ''}</div>
-        </div>
-        <div class="item-right">
-          <div class="item-amt c-blue">${formatRp(t.nominal)}</div>
-          <div class="item-actions">
-            <button class="act-btn del" onclick="deleteTrxItem(${t.row})">Hapus</button>
+          <div class="form-row-1" style="margin-bottom:6px">
+            <label for="nominalInput" class="form-label-center" style="font-size:.8rem">Nominal Transaksi (Rp)</label>
+            <input type="text" id="nominalInput" class="input-currency" inputmode="numeric" placeholder="0" autocomplete="off" required oninput="handleNominalInput(this)" onkeydown="tutupKeyboardEnter(event)">
           </div>
-        </div>
+
+          <div class="form-row-1" style="margin-bottom:8px">
+            <label for="pelangganInput" class="form-label-center">Nasabah (Opsional)</label>
+            <div class="pelanggan-wrap">
+              <input type="text" id="pelangganInput" class="input-pelanggan" placeholder="Masukan Nama" autocomplete="off" onfocus="tampilkanSaranPelanggan()" oninput="handlePelangganInput()" onblur="handlePelangganBlur()" onkeydown="handlePelangganKeydown(event)">
+              <div class="pelanggan-suggest-list" id="pelangganSuggestList"></div>
+            </div>
+          </div>
+
+          <div class="submit-action-row">
+            <button type="submit" class="btn-submit" id="btnSimpan">SIMPAN TRANSAKSI</button>
+            <button type="button" class="btn-reset-state" title="Reset Nominal, Nasabah &amp; Filter" onclick="resetSemuaKeBawaan()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
+            </button>
+          </div>
+        </form>
       </div>
-    `).join('');
-  }
 
-  function renderAll() {
-    renderSummary();
-    renderLabaList();
-    renderTrxList();
-    updateLabaPreview();
-  }
+      <div class="card card-history">
+        <div class="card-title">
+          <span id="riwayatTitleLabel">Riwayat Hari Ini</span>
+          <span id="jumlahTrxBadge" style="font-size:.76rem;color:#475569">0 Trx</span>
+        </div>
 
-  window.addEventListener('DOMContentLoaded', () => {
-    loadCache();
-    resetLabaForm();
-    syncNow();
-  });
-</script>
+        <div class="filter-row-1">
+          <div class="search-filter-wrap" id="searchFilterWrap">
+            <input type="text" id="searchTrxInput" placeholder="Pencarian" autocomplete="off" oninput="handleSearchInput()" onkeydown="tutupKeyboardEnter(event)">
+            <button type="button" class="btn-clear-filter" onclick="resetPencarian()">&times;</button>
+          </div>
+          <div class="date-filter-wrap" id="dateFilterWrap">
+            <input type="hidden" id="filterTanggal" value="">
+            <button type="button" class="date-trigger-btn" id="filterTanggalBtn" onclick="bukaKalenderPop('trx')">--/--/----</button>
+            <button type="button" class="btn-clear-filter" onclick="resetTanggalKeHariIni()">&times;</button>
+          </div>
+          <div class="app-filter-wrap" id="appFilterWrap">
+            <select id="filterAplikasi" onchange="handleFilterAplikasiChange()"></select>
+            <button type="button" class="btn-clear-filter" onclick="resetFilterAplikasi()">&times;</button>
+          </div>
+          <select id="filterJenis" onchange="renderTransaksi()"></select>
+        </div>
+
+        <div id="trxListContainer" class="trx-list"><div class="empty-state">Memuat data...</div></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: LABA -->
+    <div class="tab-pane" id="paneRekap">
+      <div class="summary-3-grid">
+        <div class="sum-box"><div class="sum-label">SALDO</div><div class="sum-val" id="sumSaldoTop">Rp 0</div></div>
+        <div class="sum-box"><div class="sum-label">BULAN INI</div><div class="sum-val" id="sumUntungBulanan">Rp 0</div></div>
+        <div class="sum-box"><div class="sum-label">TAHUN INI</div><div class="sum-val" id="sumUntungTahunan">Rp 0</div></div>
+      </div>
+
+      <div class="card" id="rekapFormCard">
+        <div class="rekap-lock-banner" id="rekapLockBanner"></div>
+        <form id="rekapForm" onsubmit="submitRekapLaba(event)">
+          <div class="form-row-2">
+            <div>
+              <label for="tabunganInput" class="form-label-center">Tabungan (Rp)</label>
+              <input type="text" id="tabunganInput" class="input-laba-nom tabungan-inp" inputmode="numeric" placeholder="0" autocomplete="off" oninput="handleInputRekapLangsung(this)" onkeydown="tutupKeyboardEnter(event)">
+            </div>
+            <div>
+              <label for="tarikSaldoInput" class="form-label-center">Tarik Saldo (Rp)</label>
+              <input type="text" id="tarikSaldoInput" class="input-laba-nom" inputmode="numeric" placeholder="0" autocomplete="off" oninput="handleInputRekapLangsung(this)" onkeydown="tutupKeyboardEnter(event)">
+            </div>
+          </div>
+
+          <div class="inline-omzet-box collapsed" id="inlineOmzetBox">
+            <div class="inline-omzet-head" onclick="toggleRincianDompet()">
+              <span class="inline-omzet-title-btn"><span class="inline-omzet-caret" id="inlineOmzetCaret">&#9660;</span><span id="inlineOmzetTotalLabel">Omzet Rp 0</span></span>
+              <div class="inline-omzet-actions" onclick="event.stopPropagation()">
+                <button type="button" class="btn-inline-add" id="btnToggleTambahDompet" onclick="toggleBarTambahDompet()">+ Dompet</button>
+              </div>
+            </div>
+            <div class="inline-dompet-grid" id="inlineDompetGrid"></div>
+            <div class="inline-add-bar" id="inlineAddBar">
+              <select id="newDompetSelect" class="inline-add-dompet-sel" onchange="handlePilihDompetDropdown()"></select>
+              <input type="text" id="newDompetNominalInput" class="inline-add-dompet-inp" inputmode="numeric" placeholder="0" autocomplete="off" oninput="formatInputRibuanRight(this)" onfocus="letakkanKursorKanan(this)" onclick="letakkanKursorKanan(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();tambahDompetBaru();}">
+              <button type="button" class="btn-inline-add" id="btnSimpanDompetBaru" onclick="tambahDompetBaru()">Simpan</button>
+              <button type="button" class="btn-inline-copy" onclick="toggleBarTambahDompet(false)">Batal</button>
+            </div>
+          </div>
+
+          <div class="laba-calc-bar" id="labaCalcBar">
+            <div class="laba-calc-item" id="previewModalHariIni">Modal Rp 0</div>
+            <div class="laba-calc-untung" id="previewUntungHariIni">Untung Rp 0</div>
+          </div>
+
+          <div class="submit-action-row">
+            <button type="submit" class="btn-submit" id="btnSimpanRekap">SIMPAN</button>
+            <button type="button" class="btn-reset-state" id="btnResetRekap" title="Reset Input Laba" onclick="resetInputRekap()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card card-history">
+        <div class="card-title">
+          <span id="rekapTitleLabel">Riwayat Laba</span>
+          <span id="jumlahRekapBadge" style="font-size:.76rem;color:#475569">0 Hari</span>
+        </div>
+        <div id="rekapListContainer" class="trx-list"><div class="empty-state">Belum ada data rekap laba</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button type="button" class="nav-tab-btn active" id="tabBtnTrx" onclick="switchMainTab('trx')">TRX</button>
+    <button type="button" class="nav-tab-btn" id="tabBtnRekap" onclick="switchMainTab('rekap')">LABA</button>
+  </div>
+
+  <!-- Kalender -->
+  <div class="cal-overlay" id="calOverlay" onclick="if(event.target===this)tutupKalenderPop()">
+    <div class="cal-box">
+      <div class="cal-header">
+        <button type="button" class="cal-nav-btn" onclick="geserBulanKalender(-1)">&lsaquo;</button>
+        <div class="cal-title" id="calMonthTitle">Desember 2026</div>
+        <button type="button" class="cal-nav-btn" onclick="geserBulanKalender(1)">&rsaquo;</button>
+      </div>
+      <div class="cal-weekdays">
+        <div class="cal-weekday">Min</div><div class="cal-weekday">Sen</div><div class="cal-weekday">Sel</div><div class="cal-weekday">Rab</div><div class="cal-weekday">Kam</div><div class="cal-weekday">Jum</div><div class="cal-weekday">Sab</div>
+      </div>
+      <div class="cal-days" id="calDaysGrid"></div>
+      <div class="cal-footer">
+        <button type="button" class="cal-today-btn" onclick="pilihTanggalKalender(getTodayISO())">Hari Ini</button>
+        <button type="button" class="cal-close-btn" onclick="tutupKalenderPop()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Hapus -->
+  <div class="modal-overlay" id="modalHapus">
+    <div class="modal-box">
+      <h3 style="color:var(--red);font-size:.92rem" id="modalHapusTitle">Yakin menghapus transaksi ini ?</h3>
+      <div id="detailHapusInfo" style="margin-top:6px;font-size:.78rem;color:#334155;background:#f8fafc;border:1px solid var(--border);border-radius:6px;padding:6px 8px"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="tutupModalHapus()">Batal</button>
+        <button type="button" class="btn-confirm danger" id="btnKonfirmasiHapus" onclick="eksekusiHapus()">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwn9Yeq-R_xHEfzwMOY9tHvV3RHSHS8CMvoeS7vuR4O--ZdyvweqzZzXVtyF1nj13TAyg/exec';
+    (function() {
+      if (window.google && window.google.script && window.google.script.run) return;
+      function callGas(action, payload) {
+        return fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, payload: payload })
+        }).then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+      }
+      function runner(ok, err) {
+        return new Proxy({}, {
+          get: function(_, p) {
+            if (p === 'withSuccessHandler') return function(fn) { return runner(fn, err); };
+            if (p === 'withFailureHandler') return function(fn) { return runner(ok, fn); };
+            return function() {
+              const a = arguments;
+              const pl = a.length <= 1 ? a[0] : { key: a[0], value: a[1] };
+              callGas(String(p), pl).then(function(d) { if (ok) ok(d); }).catch(function(e) { if (err) err(e); });
+            };
+          }
+        });
+      }
+      window.google = { script: { get run() { return runner(null, null); } } };
+    })();
+
+    const DRAFT_KEY = 'ulecell_auto_draft_v4';
+    const TRX_PREFS_KEY = 'ulecell_trx_prefs_v2';
+    const SCRIPT_APPS = ['BRIMO', 'DANA', 'LIVIN', 'NOBU', 'ATM', 'MARLINDO', 'MATERAI'];
+    const SCRIPT_WALLETS = ['BRIMO', 'DANA', 'NOBU', 'MARLINDO', 'LIVIN', 'BUKU WARUNG', 'CASH'];
+    const SCRIPT_JENIS_TRX = ['Tarik', 'Transfer'];
+    const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+    let allTransactions = [], allRekapLaba = [], modalAwalNilai = 1000000;
+    let deleteTargetId = null, deleteTargetType = 'trx';
+    let calViewYear = new Date().getFullYear(), calViewMonth = new Date().getMonth(), activeCalTarget = 'trx';
+    let rincianDompetAktif = {};
+    let editingRekapId = null, editingRekapIsoDate = '', editingRekapTimeSuffix = '00:00:00';
+    let isRestoringDraft = false, searchDebounceTimer = null, cachedCustomerNames = null;
+    const $ = function(id) { return document.getElementById(id); };
+
+    function terapkanSkalaLayar() {
+      const vw = Math.max(280, window.innerWidth || 390);
+      const scale = vw >= 768 ? Math.max(0.98, Math.min(1.12, vw / 900)) : Math.max(0.88, Math.min(1.1, vw / 390));
+      document.documentElement.style.setProperty('--ui-scale', scale.toFixed(3));
+    }
+
+    function bacaPreferensiTrx() {
+      try { const r = localStorage.getItem(TRX_PREFS_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; }
+    }
+
+    function simpanPreferensiTrx() {
+      if (isRestoringDraft) return;
+      try {
+        const appVal = $('aplikasiSelect').value;
+        const jenisEl = document.querySelector('input[name="jenisTrx"]:checked');
+        localStorage.setItem(TRX_PREFS_KEY, JSON.stringify({
+          aplikasi: appVal || SCRIPT_APPS[0],
+          jenis: jenisEl ? jenisEl.value : 'Tarik'
+        }));
+      } catch (e) {}
+    }
+
+    function terapkanPreferensiTrx() {
+      const prefs = bacaPreferensiTrx();
+      if (!prefs || typeof prefs !== 'object') return;
+      const sel = $('aplikasiSelect');
+      if (prefs.aplikasi && SCRIPT_APPS.includes(prefs.aplikasi)) sel.value = prefs.aplikasi;
+      if (prefs.jenis === 'Transfer') $('jenisTransfer').checked = true;
+      else if (prefs.jenis === 'Tarik') $('jenisTarik').checked = true;
+    }
+
+    function bacaDraftLokal() {
+      try { const r = localStorage.getItem(DRAFT_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; }
+    }
+
+    function simpanDraftOtomatis() {
+      if (isRestoringDraft) return;
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({
+          updatedAt: Date.now(),
+          trx: {
+            keuntungan: $('keuntunganInput').value || '0',
+            nominal: $('nominalInput').value || '',
+            pelanggan: $('pelangganInput').value || ''
+          },
+          rekap: {
+            tabungan: $('tabunganInput').value || '',
+            tarikSaldo: $('tarikSaldoInput').value || '',
+            rincianDompet: Object.assign({}, rincianDompetAktif)
+          }
+        }));
+      } catch (e) {}
+    }
+
+    function terapkanDraft(d) {
+      if (!d || typeof d !== 'object') return;
+      isRestoringDraft = true;
+      try {
+        const t = d.trx || {};
+        if (t.nominal) $('nominalInput').value = t.nominal;
+        if (t.pelanggan) $('pelangganInput').value = t.pelanggan;
+        if (t.keuntungan) $('keuntunganInput').value = t.keuntungan;
+        else perbaruiKeuntungan();
+
+        const r = d.rekap || {};
+        if (!getRekapHariIniItem() && !editingRekapId) {
+          if (r.tabungan) $('tabunganInput').value = r.tabungan;
+          if (r.rincianDompet && typeof r.rincianDompet === 'object') {
+            const cleanMap = {};
+            Object.keys(r.rincianDompet).forEach(k => {
+              const c = String(k).trim().toUpperCase();
+              const v = Number(r.rincianDompet[k]) || 0;
+              if (c && v > 0) cleanMap[c] = v;
+            });
+            rincianDompetAktif = cleanMap;
+          }
+          if (r.tarikSaldo) $('tarikSaldoInput').value = r.tarikSaldo;
+        }
+        renderInlineDompetGrid();
+        hitungRumusLabaPreview();
+      } finally {
+        isRestoringDraft = false;
+      }
+    }
+
+    function switchMainTab(tab) {
+      const isRekap = tab === 'rekap';
+      $('tabBtnTrx').classList.toggle('active', !isRekap);
+      $('tabBtnRekap').classList.toggle('active', isRekap);
+      $('paneTrx').classList.toggle('active', !isRekap);
+      $('paneRekap').classList.toggle('active', isRekap);
+      if (isRekap) {
+        renderInlineDompetGrid();
+        hitungRumusLabaPreview();
+        renderRekapLaba();
+      }
+    }
+
+    function updateJam() {
+      const n = new Date();
+      $('liveClock').textContent = `${String(n.getDate()).padStart(2,'0')}/${String(n.getMonth()+1).padStart(2,'0')}/${n.getFullYear()} ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}:${String(n.getSeconds()).padStart(2,'0')}`;
+    }
+    setInterval(updateJam, 1000);
+    updateJam();
+
+    function getTodayISO() {
+      const n = new Date();
+      return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+    }
+    function getTodayString() {
+      const n = new Date();
+      return `${String(n.getDate()).padStart(2,'0')}/${String(n.getMonth()+1).padStart(2,'0')}/${n.getFullYear()}`;
+    }
+    function isoToIndoDate(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return getTodayString();
+      const p = iso.split('-');
+      return `${p[2]}/${p[1]}/${p[0]}`;
+    }
+    function setTanggalValue(iso) {
+      const clean = (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) ? iso : getTodayISO();
+      $('filterTanggal').value = clean;
+      $('filterTanggalBtn').textContent = isoToIndoDate(clean);
+      $('dateFilterWrap').classList.toggle('has-value', clean !== getTodayISO());
+      renderTransaksi();
+    }
+    function resetTanggalKeHariIni() { setTanggalValue(getTodayISO()); }
+
+    function handleSearchInput() {
+      $('searchFilterWrap').classList.toggle('has-value', $('searchTrxInput').value.trim().length > 0);
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(renderTransaksi, 110);
+    }
+    function resetPencarian() { $('searchTrxInput').value = ''; handleSearchInput(); }
+    function handleFilterAplikasiChange() {
+      $('appFilterWrap').classList.toggle('has-value', $('filterAplikasi').value !== 'SEMUA');
+      renderTransaksi();
+    }
+    function resetFilterAplikasi() { $('filterAplikasi').value = 'SEMUA'; handleFilterAplikasiChange(); }
+
+    function bukaKalenderPop(target) {
+      activeCalTarget = target || 'trx';
+      const base = activeCalTarget === 'rekap' ? (editingRekapIsoDate || getTodayISO()) : ($('filterTanggal').value || getTodayISO());
+      const p = base.split('-');
+      calViewYear = parseInt(p[0], 10) || new Date().getFullYear();
+      calViewMonth = (parseInt(p[1], 10) || 1) - 1;
+      renderKalenderGrid();
+      $('calOverlay').style.display = 'flex';
+    }
+    function tutupKalenderPop() { $('calOverlay').style.display = 'none'; }
+    function geserBulanKalender(delta) {
+      const d = new Date(calViewYear, calViewMonth + delta, 1);
+      calViewYear = d.getFullYear();
+      calViewMonth = d.getMonth();
+      renderKalenderGrid();
+    }
+    function pilihTanggalKalender(iso) {
+      if (activeCalTarget === 'rekap' && editingRekapId) {
+        editingRekapIsoDate = iso;
+        hitungRumusLabaPreview();
+        perbaruiStatusKunciRekap();
+      } else {
+        setTanggalValue(iso);
+      }
+      tutupKalenderPop();
+    }
+    function renderKalenderGrid() {
+      $('calMonthTitle').textContent = `${BULAN[calViewMonth]} ${calViewYear}`;
+      const sel = (activeCalTarget === 'rekap' && editingRekapId) ? (editingRekapIsoDate || getTodayISO()) : ($('filterTanggal').value || getTodayISO());
+      const today = getTodayISO();
+      const first = new Date(calViewYear, calViewMonth, 1).getDay();
+      const days = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      let html = '<button type="button" class="cal-day-btn empty" tabindex="-1"></button>'.repeat(first);
+      for (let d = 1; d <= days; d++) {
+        const iso = `${calViewYear}-${String(calViewMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        html += `<button type="button" class="cal-day-btn${iso===today?' today':''}${iso===sel?' selected':''}" onclick="pilihTanggalKalender('${iso}')">${d}</button>`;
+      }
+      $('calDaysGrid').innerHTML = html;
+    }
+
+    function resetSemuaKeBawaan() {
+      $('nominalInput').value = '';
+      $('pelangganInput').value = '';
+      tutupSaranPelanggan();
+      perbaruiKeuntungan();
+      $('searchTrxInput').value = '';
+      $('searchFilterWrap').classList.remove('has-value');
+      $('filterAplikasi').value = 'SEMUA';
+      $('appFilterWrap').classList.remove('has-value');
+      $('filterJenis').value = 'SEMUA';
+      simpanDraftOtomatis();
+      setTanggalValue(getTodayISO());
+    }
+
+    function formatRupiah(n) {
+      const num = Math.round(Number(n) || 0);
+      return (num < 0 ? '-' : '') + Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+    function parseAngka(s) {
+      return s ? (parseInt(String(s).replace(/\./g, '').replace(/[^0-9-]/g, ''), 10) || 0) : 0;
+    }
+    function formatInputRibuan(inp) {
+      const raw = inp.value.replace(/[^0-9]/g, '');
+      inp.value = raw ? formatRupiah(parseInt(raw, 10)) : '';
+    }
+    function tutupKeyboardEnter(e) {
+      if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); e.target.blur(); }
+    }
+    function toProperCase(str) {
+      const c = String(str || '').replace(/\s+/g, ' ').trim();
+      return c ? c.toLowerCase().replace(/(^|[\s.'\-/&(])([a-z0-9])/g, (_, s, ch) => s + ch.toUpperCase()) : '';
+    }
+
+    function getNamaPelangganUnik() {
+      if (cachedCustomerNames) return cachedCustomerNames;
+      const seen = new Set(), out = [];
+      allTransactions.forEach(t => {
+        const c = toProperCase(t.pelanggan);
+        if (c && !seen.has(c.toLowerCase())) { seen.add(c.toLowerCase()); out.push(c); }
+      });
+      cachedCustomerNames = out;
+      return out;
+    }
+    function tampilkanSaranPelanggan() {
+      const q = $('pelangganInput').value.trim().toLowerCase();
+      if (!q) return tutupSaranPelanggan();
+      const m = getNamaPelangganUnik().filter(n => n.toLowerCase().includes(q)).slice(0, 5);
+      if (!m.length) return tutupSaranPelanggan();
+      const listEl = $('pelangganSuggestList');
+      listEl.innerHTML = m.map(n => `<div class="pelanggan-suggest-item" onmousedown="pilihSaranPelanggan(event,'${escapeHtml(n)}')"><span class="pelanggan-suggest-name">${escapeHtml(n)}</span></div>`).join('');
+      listEl.classList.add('open');
+    }
+    function pilihSaranPelanggan(e, name) {
+      if (e) e.preventDefault();
+      $('pelangganInput').value = toProperCase(name);
+      tutupSaranPelanggan();
+      simpanDraftOtomatis();
+    }
+    function tutupSaranPelanggan() {
+      const el = $('pelangganSuggestList');
+      el.classList.remove('open');
+      el.innerHTML = '';
+    }
+    function handlePelangganInput() { tampilkanSaranPelanggan(); simpanDraftOtomatis(); }
+    function handlePelangganBlur() {
+      const inp = $('pelangganInput');
+      if (inp.value.trim()) inp.value = toProperCase(inp.value);
+      setTimeout(() => { tutupSaranPelanggan(); simpanDraftOtomatis(); }, 130);
+    }
+    function handlePelangganKeydown(e) {
+      if (e.key === 'Escape') tutupSaranPelanggan();
+      else tutupKeyboardEnter(e);
+    }
+
+    function hitungKeuntunganOtomatis(nom, app, jenis) {
+      if (!nom || nom <= 0) return 0;
+      const u = String(app || '').trim().toUpperCase();
+      if (u === 'MATERAI') return nom;
+      if (u === 'ATM' && jenis === 'Transfer') return 5000;
+      return nom <= 99999 ? 3000 : Math.ceil(nom / 1000000) * 5000;
+    }
+    function perbaruiKeuntungan() {
+      const nom = parseAngka($('nominalInput').value);
+      const app = $('aplikasiSelect').value;
+      const jenisEl = document.querySelector('input[name="jenisTrx"]:checked');
+      $('keuntunganInput').value = formatRupiah(hitungKeuntunganOtomatis(nom, app, jenisEl ? jenisEl.value : 'Tarik'));
+    }
+    function handleNominalInput(inp) { formatInputRibuan(inp); perbaruiKeuntungan(); simpanDraftOtomatis(); }
+
+    function initDropdownsFromScript() {
+      const selApp = $('aplikasiSelect');
+      const filApp = $('filterAplikasi');
+      const filJenis = $('filterJenis');
+
+      selApp.innerHTML = SCRIPT_APPS.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      filApp.innerHTML = '<option value="SEMUA">All App</option>' + SCRIPT_APPS.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+      filJenis.innerHTML = '<option value="SEMUA">All Trx</option>' + SCRIPT_JENIS_TRX.map(j => `<option value="${escapeHtml(j)}">${escapeHtml(j)}</option>`).join('');
+    }
+
+    function submitTransaksi(e) {
+      e.preventDefault();
+      const aplikasi = $('aplikasiSelect').value;
+      if (!aplikasi) return;
+      const jenis = document.querySelector('input[name="jenisTrx"]:checked').value;
+      const nominal = parseAngka($('nominalInput').value);
+      const pelanggan = toProperCase($('pelangganInput').value);
+      const keuntungan = parseAngka($('keuntunganInput').value);
+
+      simpanPreferensiTrx();
+
+      const btn = $('btnSimpan');
+      btn.disabled = true;
+      btn.textContent = 'MENYIMPAN...';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.textContent = 'SIMPAN TRANSAKSI';
+          $('nominalInput').value = '';
+          $('pelangganInput').value = '';
+          tutupSaranPelanggan();
+          perbaruiKeuntungan();
+          simpanDraftOtomatis();
+          cachedCustomerNames = null;
+
+          if (res && res.item) allTransactions.unshift(res.item);
+          setTanggalValue(getTodayISO());
+        })
+        .withFailureHandler(function() { btn.disabled = false; btn.textContent = 'SIMPAN TRANSAKSI'; })
+        .simpanTransaksi({ aplikasi: aplikasi, jenis: jenis, nominal: nominal, pelanggan: pelanggan, keuntungan: keuntungan });
+    }
+
+    function renderTransaksi() {
+      const container = $('trxListContainer');
+      const fApp = $('filterAplikasi').value;
+      const fJenis = $('filterJenis').value;
+      const isoDate = $('filterTanggal').value || getTodayISO();
+      const selDate = isoToIndoDate(isoDate);
+      const q = $('searchTrxInput').value.trim().toLowerCase();
+      const isSearch = q.length > 0;
+
+      let totalUntung = 0;
+      const filtered = [];
+      for (let i = 0; i < allTransactions.length; i++) {
+        const t = allTransactions[i];
+        const w = String(t.waktu || '');
+        if (!isSearch && !w.startsWith(selDate)) continue;
+        if (fApp !== 'SEMUA' && t.aplikasi !== fApp) continue;
+        if (fJenis !== 'SEMUA' && t.jenis !== fJenis) continue;
+        if (isSearch) {
+          const hay = `${t.pelanggan||''} ${t.aplikasi||''} ${t.jenis||''} ${w} ${t.nominal||0} ${formatRupiah(t.nominal)}`.toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+        totalUntung += Number(t.keuntungan) || 0;
+        filtered.push(t);
+      }
+
+      const banner = $('totalUntungHariIni');
+      banner.textContent = 'Rp ' + formatRupiah(totalUntung);
+      banner.classList.toggle('loss', totalUntung < 0);
+      $('riwayatTitleLabel').textContent = isSearch ? `Hasil Pencarian (${filtered.length})` : (selDate === getTodayString() ? 'Riwayat Hari Ini' : `Riwayat ${selDate}`);
+      $('jumlahTrxBadge').textContent = `${filtered.length} Trx`;
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">${isSearch ? `Tidak ada transaksi cocok dengan "${escapeHtml($('searchTrxInput').value.trim())}"` : `Belum ada transaksi pada ${selDate}`}</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(t => {
+        const isTf = t.jenis === 'Transfer';
+        const w = String(t.waktu || '');
+        const idx = w.indexOf(' ');
+        const waktuTampil = isSearch ? w : (idx > -1 ? w.slice(idx + 1) : w);
+        const u = Number(t.keuntungan) || 0;
+        const pel = toProperCase(t.pelanggan);
+        return `<div class="trx-item"><div class="trx-left"><div class="trx-top"><span class="badge ${isTf?'badge-transfer':'badge-tarik'}">${escapeHtml(t.jenis)}</span><span class="trx-time">${escapeHtml(waktuTampil)}</span></div><div class="trx-bottom"><span>${escapeHtml(t.aplikasi)}</span> &bull; <span>Rp ${formatRupiah(t.nominal)}</span>${pel?' &bull; '+escapeHtml(pel):''}</div></div><div class="trx-right"><div class="trx-profit ${u<0?'loss':''}">${u<0?'-':'+'}Rp ${formatRupiah(Math.abs(u))}</div><button type="button" class="btn-del" onclick="bukaModalHapus('${t.id}')">Hapus</button></div></div>`;
+      }).join('');
+    }
+
+    /* === INLINE RINCIAN OMZET & REKAP LABA === */
+    function getRekapHariIniItem() {
+      const today = getTodayString();
+      return allRekapLaba.find(r => String(r.waktu || '').startsWith(today)) || null;
+    }
+    function isRekapTerkunci() { return Boolean(getRekapHariIniItem()) && !editingRekapId; }
+
+    function getOrderedActiveWallets() {
+      const seen = new Set(), out = [];
+      SCRIPT_WALLETS.concat(Object.keys(rincianDompetAktif || {})).forEach(w => {
+        const c = String(w || '').trim().toUpperCase();
+        if (c && !seen.has(c) && Object.prototype.hasOwnProperty.call(rincianDompetAktif, c)) {
+          seen.add(c);
+          out.push(c);
+        }
+      });
+      return out;
+    }
+
+    function getAvailableDropdownWallets() {
+      return SCRIPT_WALLETS.filter(w => !Object.prototype.hasOwnProperty.call(rincianDompetAktif, w));
+    }
+
+    function getTotalOmzetAktif() {
+      return Object.values(rincianDompetAktif).reduce((s, v) => s + (Number(v) || 0), 0);
+    }
+
+    function letakkanKursorKanan(inp) {
+      if (!inp) return;
+      requestAnimationFrame(() => {
+        try {
+          const len = inp.value.length;
+          inp.setSelectionRange(len, len);
+        } catch (e) {}
+      });
+    }
+
+    function formatInputRibuanRight(inp) {
+      formatInputRibuan(inp);
+      letakkanKursorKanan(inp);
+    }
+
+    function populateDropdownDompetTersedia() {
+      const sel = $('newDompetSelect');
+      if (!sel) return;
+      const avail = getAvailableDropdownWallets();
+      if (!avail.length) {
+        sel.innerHTML = '<option value="">Semua Terisi</option>';
+        sel.disabled = true;
+      } else {
+        sel.disabled = false;
+        sel.innerHTML = avail.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
+      }
+    }
+
+    function handlePilihDompetDropdown() {
+      const nomInp = $('newDompetNominalInput');
+      if (nomInp) {
+        nomInp.focus();
+        letakkanKursorKanan(nomInp);
+      }
+    }
+
+    function renderInlineDompetGrid() {
+      const grid = $('inlineDompetGrid');
+      const keys = getOrderedActiveWallets();
+      const locked = isRekapTerkunci();
+      grid.innerHTML = keys.map(w => {
+        const val = Number(rincianDompetAktif[w]) || 0;
+        const safe = escapeHtml(w);
+        return `<div class="inline-dompet-cell"><button type="button" class="btn-inline-del" ${locked?'disabled':''} title="Hapus dompet" onclick="hapusDompet('${safe}')">&times;</button><div class="inline-dompet-lbl" title="${safe}">${safe}</div><div class="inline-dompet-val">Rp ${formatRupiah(val)}</div></div>`;
+      }).join('');
+      $('inlineOmzetTotalLabel').textContent = 'Omzet Rp ' + formatRupiah(getTotalOmzetAktif());
+      populateDropdownDompetTersedia();
+      const avail = getAvailableDropdownWallets();
+      const btnAdd = $('btnToggleTambahDompet');
+      if (btnAdd) btnAdd.disabled = locked || !avail.length;
+    }
+
+    function handleInputRekapLangsung(inp) {
+      formatInputRibuan(inp);
+      hitungRumusLabaPreview();
+      simpanDraftOtomatis();
+    }
+
+    function toggleRincianDompet(forceOpen) {
+      const box = $('inlineOmzetBox');
+      if (!box) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : box.classList.contains('collapsed');
+      box.classList.toggle('collapsed', !shouldOpen);
+      if (!shouldOpen) $('inlineAddBar').classList.remove('open');
+    }
+
+    function toggleBarTambahDompet(forceState) {
+      if (isRekapTerkunci()) return;
+      const bar = $('inlineAddBar');
+      const next = typeof forceState === 'boolean' ? forceState : !bar.classList.contains('open');
+      if (next) {
+        populateDropdownDompetTersedia();
+        if (!getAvailableDropdownWallets().length) return;
+        toggleRincianDompet(true);
+      }
+      bar.classList.toggle('open', next);
+      if (next) {
+        const nomInp = $('newDompetNominalInput');
+        if (nomInp) nomInp.value = '';
+        setTimeout(() => {
+          if (nomInp) { nomInp.focus(); letakkanKursorKanan(nomInp); }
+        }, 20);
+      }
+    }
+
+    function tambahDompetBaru() {
+      if (isRekapTerkunci()) return;
+      const sel = $('newDompetSelect');
+      const nomInp = $('newDompetNominalInput');
+      const clean = String(sel ? sel.value : '').trim().toUpperCase();
+      if (!clean || Object.prototype.hasOwnProperty.call(rincianDompetAktif, clean)) return;
+      rincianDompetAktif[clean] = parseAngka(nomInp ? nomInp.value : '');
+      if (nomInp) nomInp.value = '';
+      toggleBarTambahDompet(false);
+      toggleRincianDompet(true);
+      renderInlineDompetGrid();
+      hitungRumusLabaPreview();
+      simpanDraftOtomatis();
+    }
+
+    function hapusDompet(w) {
+      if (isRekapTerkunci()) return;
+      delete rincianDompetAktif[String(w || '').trim().toUpperCase()];
+      renderInlineDompetGrid();
+      hitungRumusLabaPreview();
+      simpanDraftOtomatis();
+    }
+
+    function perbaruiStatusKunciRekap() {
+      const locked = isRekapTerkunci();
+      const avail = getAvailableDropdownWallets();
+      $('rekapFormCard').classList.toggle('rekap-locked', locked);
+      ['tabunganInput','tarikSaldoInput'].forEach(id => {
+        $(id).disabled = locked;
+        $(id).classList.toggle('locked-field', locked);
+      });
+      $('btnToggleTambahDompet').disabled = locked || !avail.length;
+      if (locked || !avail.length) $('inlineAddBar').classList.remove('open');
+
+      const banner = $('rekapLockBanner');
+      if (editingRekapId) {
+        const isEditToday = editingRekapIsoDate === getTodayISO();
+        const labelEdit = isEditToday ? 'Edit Rekap Laba Hari Ini' : 'Edit Rekap Laba Kemarin';
+        banner.textContent = labelEdit;
+        banner.className = 'rekap-lock-banner visible';
+      } else if (locked) {
+        banner.textContent = 'Rekap laba hari ini sudah tersimpan. Gunakan tombol Edit pada riwayat jika ingin mengubah.';
+        banner.className = 'rekap-lock-banner visible';
+      } else {
+        banner.textContent = '';
+        banner.className = 'rekap-lock-banner';
+      }
+      const btn = $('btnSimpanRekap');
+      btn.disabled = locked;
+      btn.classList.toggle('locked-btn', locked);
+      btn.classList.toggle('edit-mode-btn', Boolean(editingRekapId));
+      btn.textContent = editingRekapId ? 'SIMPAN PERUBAHAN' : (locked ? 'REKAP HARI INI SELESAI' : 'SIMPAN');
+      $('btnResetRekap').disabled = locked;
+      renderInlineDompetGrid();
+    }
+
+    function parseRekapSortKey(waktuStr) {
+      const s = String(waktuStr || '').trim();
+      const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (!m) return '';
+      return `${m[3]}-${m[2]}-${m[1]} ${m[4]||'00'}:${m[5]||'00'}:${m[6]||'00'}`;
+    }
+
+    function getRekapAcuanSaldo() {
+      if (!allRekapLaba.length) return null;
+      if (!editingRekapId) return allRekapLaba[allRekapLaba.length - 1];
+
+      const editedIdx = allRekapLaba.findIndex(r => String(r.id) === String(editingRekapId));
+      const targetIso = editingRekapIsoDate || (editedIdx > -1 ? parseRekapSortKey(allRekapLaba[editedIdx].waktu).slice(0, 10) : getTodayISO());
+      const targetKey = `${targetIso} 00:00:00`;
+
+      let bestPrev = null;
+      let bestKey = '';
+      for (let i = 0; i < allRekapLaba.length; i++) {
+        const r = allRekapLaba[i];
+        if (String(r.id) === String(editingRekapId)) continue;
+        const k = parseRekapSortKey(r.waktu);
+        if (k && k < targetKey && k >= bestKey) {
+          bestKey = k;
+          bestPrev = r;
+        }
+      }
+      if (bestPrev) return bestPrev;
+      if (editedIdx > 0) return allRekapLaba[editedIdx - 1];
+      return null;
+    }
+
+    function getSaldoOtomatis(tabVal, tarikVal) {
+      const tab = Number(tabVal) || 0;
+      const tarik = Number(tarikVal) || 0;
+      const prev = getRekapAcuanSaldo();
+      if (!prev) return (Number(modalAwalNilai) || 1000000) - tarik + tab;
+      return (Number(prev.omzet) || 0) - tarik - (Number(prev.tabungan) || 0) + tab;
+    }
+
+    function hitungRumusLabaPreview() {
+      const tab = parseAngka($('tabunganInput').value);
+      const tarik = parseAngka($('tarikSaldoInput').value);
+      const omzet = getTotalOmzetAktif();
+      const saldo = getSaldoOtomatis(tab, tarik);
+      const untung = omzet - saldo;
+      const saldoEl = $('sumSaldoTop');
+      saldoEl.textContent = 'Rp ' + formatRupiah(saldo);
+      saldoEl.classList.toggle('loss', saldo < 0);
+      $('previewModalHariIni').textContent = 'Modal Rp ' + formatRupiah(saldo - tab);
+      $('previewUntungHariIni').textContent = 'Untung Rp ' + formatRupiah(untung);
+      $('labaCalcBar').classList.toggle('loss', untung < 0);
+    }
+
+    function resetInputRekap() {
+      if (isRekapTerkunci()) return;
+      editingRekapId = null; editingRekapIsoDate = ''; editingRekapTimeSuffix = '00:00:00';
+      rincianDompetAktif = {};
+      $('tarikSaldoInput').value = '';
+      toggleRincianDompet(false);
+      renderInlineDompetGrid();
+      hitungRumusLabaPreview();
+      perbaruiStatusKunciRekap();
+      simpanDraftOtomatis();
+      renderRekapLaba();
+    }
+
+    function mulaiEditRekap(id) {
+      const rkp = allRekapLaba.find(r => String(r.id) === String(id));
+      if (!rkp) return;
+      editingRekapId = String(rkp.id);
+      const m = String(rkp.waktu || '').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(.*))?$/);
+      editingRekapIsoDate = m ? `${m[3]}-${m[2]}-${m[1]}` : getTodayISO();
+      editingRekapTimeSuffix = m && m[4] ? m[4].trim() : '00:00:00';
+      if (rkp.rincianDompet && typeof rkp.rincianDompet === 'object' && Object.keys(rkp.rincianDompet).length) {
+        const loadedMap = {};
+        Object.keys(rkp.rincianDompet).forEach(k => {
+          const val = Number(rkp.rincianDompet[k]) || 0;
+          if (val > 0) loadedMap[String(k).trim().toUpperCase()] = val;
+        });
+        rincianDompetAktif = loadedMap;
+      } else {
+        const firstKey = SCRIPT_WALLETS[0] || 'BRIMO';
+        rincianDompetAktif = Number(rkp.omzet) > 0 ? { [firstKey]: Number(rkp.omzet) } : {};
+      }
+      $('tabunganInput').value = Number(rkp.tabungan) > 0 ? formatRupiah(rkp.tabungan) : '';
+      $('tarikSaldoInput').value = Number(rkp.tarikSaldo) > 0 ? formatRupiah(rkp.tarikSaldo) : '';
+      toggleRincianDompet(true);
+      hitungRumusLabaPreview();
+      perbaruiStatusKunciRekap();
+      renderRekapLaba();
+    }
+
+    function submitRekapLaba(e) {
+      e.preventDefault();
+      if (isRekapTerkunci()) return;
+      const btn = $('btnSimpanRekap');
+      btn.disabled = true; btn.textContent = 'MENYIMPAN...';
+      const cleanRincian = {};
+      getOrderedActiveWallets().forEach(w => {
+        cleanRincian[w] = Number(rincianDompetAktif[w]) || 0;
+      });
+      const payload = {
+        tabungan: parseAngka($('tabunganInput').value),
+        omzet: getTotalOmzetAktif(),
+        tarikSaldo: parseAngka($('tarikSaldoInput').value),
+        rincianDompet: cleanRincian
+      };
+      const onDone = function(res) {
+        const wasEdit = Boolean(editingRekapId);
+        editingRekapId = null; editingRekapIsoDate = ''; editingRekapTimeSuffix = '00:00:00';
+        rincianDompetAktif = {};
+        if (res && res.rekapLaba) allRekapLaba = res.rekapLaba;
+        if (res && res.modalAwal) modalAwalNilai = Number(res.modalAwal) || 1000000;
+
+        $('tarikSaldoInput').value = '';
+        toggleRincianDompet(false);
+        if (!wasEdit) simpanDraftOtomatis();
+        hitungRumusLabaPreview();
+        perbaruiStatusKunciRekap();
+        renderRekapLaba();
+      };
+      if (editingRekapId) {
+        payload.id = editingRekapId;
+        if (editingRekapIsoDate) payload.waktu = `${isoToIndoDate(editingRekapIsoDate)} ${editingRekapTimeSuffix}`;
+        google.script.run.withSuccessHandler(onDone).withFailureHandler(perbaruiStatusKunciRekap).editRekapLaba(payload);
+      } else {
+        google.script.run.withSuccessHandler(onDone).withFailureHandler(perbaruiStatusKunciRekap).simpanRekapLaba(payload);
+      }
+    }
+
+    function renderRekapLaba() {
+      const p = getTodayString().split('/');
+      const mSuffix = `/${p[1]}/${p[2]}`, ySuffix = `/${p[2]}`;
+      let uBulan = 0, uTahun = 0;
+      const monthly = [];
+      for (let i = 0; i < allRekapLaba.length; i++) {
+        const r = allRekapLaba[i];
+        const w = String(r.waktu || ''), u = Number(r.untung) || 0;
+        if (w.includes(mSuffix)) { uBulan += u; monthly.push(r); }
+        if (w.includes(ySuffix)) uTahun += u;
+      }
+      monthly.reverse();
+
+      const elB = $('sumUntungBulanan'), elT = $('sumUntungTahunan');
+      elB.textContent = 'Rp ' + formatRupiah(uBulan); elB.classList.toggle('loss', uBulan < 0);
+      elT.textContent = 'Rp ' + formatRupiah(uTahun); elT.classList.toggle('loss', uTahun < 0);
+      hitungRumusLabaPreview();
+
+      const namaBulan = BULAN[(parseInt(p[1], 10) || 1) - 1];
+      $('rekapTitleLabel').textContent = `Riwayat Laba ${namaBulan}`;
+      $('jumlahRekapBadge').textContent = `${monthly.length} Hari`;
+
+      const listEl = $('rekapListContainer');
+      if (!monthly.length) {
+        listEl.innerHTML = `<div class="empty-state">Belum ada data rekap laba pada bulan ${namaBulan} ${p[2]}</div>`;
+        return perbaruiStatusKunciRekap();
+      }
+      const nowObj = new Date();
+      const todayIso = getTodayISO();
+      const yObj = new Date(nowObj.getFullYear(), nowObj.getMonth(), nowObj.getDate() - 1);
+      const yesterdayIso = `${yObj.getFullYear()}-${String(yObj.getMonth()+1).padStart(2,'0')}-${String(yObj.getDate()).padStart(2,'0')}`;
+
+      listEl.innerHTML = monthly.map(r => {
+        const u = Number(r.untung) || 0;
+        const idxInAll = allRekapLaba.findIndex(item => String(item.id) === String(r.id));
+        const prevItem = idxInAll > 0 ? allRekapLaba[idxInAll - 1] : null;
+        const modalKemarin = prevItem ? (Number(prevItem.modal) || 0) : (Number(modalAwalNilai) || 1000000);
+        const tabunganKemarin = prevItem ? (Number(prevItem.tabungan) || 0) : 0;
+        const isEd = editingRekapId && String(editingRekapId) === String(r.id);
+        const m = String(r.waktu || '').match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+        const tgl = m ? String(parseInt(m[1], 10)) : String(r.waktu || '');
+        const itemIso = m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+        const isToday = itemIso === todayIso;
+        const bolehEdit = isEd || isToday || itemIso === yesterdayIso;
+        const editBtnHtml = bolehEdit
+          ? `<button type="button" class="btn-edit-rekap ${isEd?'editing':''}" onclick="mulaiEditRekap('${r.id}')">${isEd?'Mengedit':'Edit'}</button>`
+          : '';
+        const delBtnHtml = isToday
+          ? `<button type="button" class="btn-del" onclick="bukaModalHapusRekap('${r.id}')">Hapus</button>`
+          : '';
+        const untungLabel = u < 0 ? `-Rp ${formatRupiah(Math.abs(u))}` : `+Rp ${formatRupiah(u)}`;
+        return `<div class="trx-item"><span class="rekap-date-box">${escapeHtml(tgl)}</span><div class="trx-left"><div class="rekap-stacked-lines"><div class="rekap-stack-row">Modal Rp ${formatRupiah(modalKemarin)}</div><div class="rekap-stack-row">Tab Rp ${formatRupiah(tabunganKemarin)}</div></div></div><div class="trx-right"><div class="trx-profit ${u<0?'loss':''}">${untungLabel}</div>${editBtnHtml}${delBtnHtml}</div></div>`;
+      }).join('');
+      perbaruiStatusKunciRekap();
+    }
+
+    function bukaModalHapus(id) {
+      deleteTargetId = id; deleteTargetType = 'trx';
+      const item = allTransactions.find(t => String(t.id) === String(id));
+      $('modalHapusTitle').textContent = 'Yakin menghapus transaksi ini ?';
+      $('detailHapusInfo').textContent = item ? `${item.jenis} - ${item.aplikasi} - Rp ${formatRupiah(item.nominal)} (${item.waktu})` : 'Data terpilih';
+      $('modalHapus').style.display = 'flex';
+    }
+    function bukaModalHapusRekap(id) {
+      deleteTargetId = id; deleteTargetType = 'rekap';
+      const item = allRekapLaba.find(r => String(r.id) === String(id));
+      $('modalHapusTitle').textContent = 'Yakin menghapus rekap laba ini ?';
+      $('detailHapusInfo').textContent = item ? `Saldo Rp ${formatRupiah(item.saldo)} • Untung Rp ${formatRupiah(item.untung)} (${item.waktu})` : 'Data rekap terpilih';
+      $('modalHapus').style.display = 'flex';
+    }
+    function tutupModalHapus() { deleteTargetId = null; $('modalHapus').style.display = 'none'; }
+    function eksekusiHapus() {
+      if (!deleteTargetId) return;
+      const btn = $('btnKonfirmasiHapus'), tid = deleteTargetId, ttype = deleteTargetType;
+      btn.disabled = true; btn.textContent = 'Menghapus...';
+      if (ttype === 'rekap') {
+        google.script.run.withSuccessHandler(function(res) {
+          btn.disabled = false; btn.textContent = 'Ya, Hapus';
+          if (editingRekapId === String(tid)) { editingRekapId = null; editingRekapIsoDate = ''; }
+          allRekapLaba = (res && res.rekapLaba) || [];
+          if (res && res.modalAwal) modalAwalNilai = Number(res.modalAwal) || 1000000;
+          renderRekapLaba(); tutupModalHapus();
+        }).withFailureHandler(function() { btn.disabled = false; btn.textContent = 'Ya, Hapus'; }).hapusRekapLaba(tid);
+      } else {
+        google.script.run.withSuccessHandler(function(res) {
+          btn.disabled = false; btn.textContent = 'Ya, Hapus';
+          if (res && res.transactions) allTransactions = res.transactions;
+          else allTransactions = allTransactions.filter(t => String(t.id) !== String(tid));
+          cachedCustomerNames = null;
+          renderTransaksi(); tutupModalHapus();
+        }).withFailureHandler(function() { btn.disabled = false; btn.textContent = 'Ya, Hapus'; }).hapusTransaksi(tid);
+      }
+    }
+
+    function escapeHtml(t) {
+      return String(t || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    window.addEventListener('resize', terapkanSkalaLayar);
+    window.onload = function() {
+      terapkanSkalaLayar();
+      initDropdownsFromScript();
+      terapkanPreferensiTrx();
+      setTanggalValue(getTodayISO());
+      switchMainTab('trx');
+      terapkanDraft(bacaDraftLokal());
+      renderInlineDompetGrid();
+      perbaruiKeuntungan();
+      hitungRumusLabaPreview();
+
+      google.script.run.withSuccessHandler(function(res) {
+        if (!res) return;
+        allTransactions = res.transactions || [];
+        cachedCustomerNames = null;
+        if (res.modalAwal) modalAwalNilai = Number(res.modalAwal) || 1000000;
+        allRekapLaba = res.rekapLaba || [];
+        if (!getRekapHariIniItem() && !editingRekapId && allRekapLaba.length) {
+          const prevTab = Number(allRekapLaba[allRekapLaba.length - 1].tabungan) || 0;
+          if (!$('tabunganInput').value && prevTab > 0) $('tabunganInput').value = formatRupiah(prevTab);
+        }
+        terapkanDraft(bacaDraftLokal());
+        perbaruiKeuntungan();
+        renderTransaksi();
+        renderRekapLaba();
+      }).getInitialData();
+    };
+  </script>
 </body>
 </html>
