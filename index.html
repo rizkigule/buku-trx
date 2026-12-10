@@ -938,8 +938,9 @@
       const tab = parseAngka($('tabunganInput').value);
       const tarik = parseAngka($('tarikSaldoInput').value);
       const omzet = getTotalOmzetAktif();
+      const prev = getRekapAcuanSaldo();
       const saldo = getSaldoOtomatis(tab, tarik);
-      const untung = omzet - saldo;
+      const untung = prev ? (omzet - saldo + tarik) : (omzet - saldo);
       const saldoEl = $('sumSaldoTop');
       saldoEl.textContent = 'Rp ' + formatRupiah(saldo);
       saldoEl.classList.toggle('loss', saldo < 0);
