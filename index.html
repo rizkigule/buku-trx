@@ -926,17 +926,19 @@
       return null;
     }
 
-    function getSaldoOtomatis(tabVal) {
+    function getSaldoOtomatis(tabVal, tarikVal) {
       const tab = Number(tabVal) || 0;
+      const tarik = Number(tarikVal) || 0;
       const prev = getRekapAcuanSaldo();
-      if (!prev) return (Number(modalAwalNilai) || 1000000) + tab;
-      return (Number(prev.omzet) || 0) - (Number(prev.tarikSaldo) || 0) - (Number(prev.tabungan) || 0) + tab;
+      if (!prev) return (Number(modalAwalNilai) || 1000000) - tarik + tab;
+      return (Number(prev.omzet) || 0) - tarik - (Number(prev.tabungan) || 0) + tab;
     }
 
     function hitungRumusLabaPreview() {
       const tab = parseAngka($('tabunganInput').value);
+      const tarik = parseAngka($('tarikSaldoInput').value);
       const omzet = getTotalOmzetAktif();
-      const saldo = getSaldoOtomatis(tab);
+      const saldo = getSaldoOtomatis(tab, tarik);
       const untung = omzet - saldo;
       const saldoEl = $('sumSaldoTop');
       saldoEl.textContent = 'Rp ' + formatRupiah(saldo);
