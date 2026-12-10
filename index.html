@@ -930,17 +930,16 @@
       const tab = Number(tabVal) || 0;
       const tarik = Number(tarikVal) || 0;
       const prev = getRekapAcuanSaldo();
-      if (!prev) return (Number(modalAwalNilai) || 1000000) - tarik + tab;
-      return (Number(prev.omzet) || 0) - tarik - (Number(prev.tabungan) || 0) + tab;
+      if (!prev) return (Number(modalAwalNilai) || 1000000) + tab - tarik;
+      return (Number(prev.omzet) || 0) - (Number(prev.tabungan) || 0) + tab - tarik;
     }
 
     function hitungRumusLabaPreview() {
       const tab = parseAngka($('tabunganInput').value);
       const tarik = parseAngka($('tarikSaldoInput').value);
       const omzet = getTotalOmzetAktif();
-      const prev = getRekapAcuanSaldo();
       const saldo = getSaldoOtomatis(tab, tarik);
-      const untung = prev ? (omzet - saldo + tarik) : (omzet - saldo);
+      const untung = omzet - saldo;
       const saldoEl = $('sumSaldoTop');
       saldoEl.textContent = 'Rp ' + formatRupiah(saldo);
       saldoEl.classList.toggle('loss', saldo < 0);
