@@ -623,10 +623,11 @@
     }
 
     function hitungKeuntunganOtomatis(nom, app, jenis) {
-      if (!nom || nom <= 0) return 0;
       const u = String(app || '').trim().toUpperCase();
+      const j = String(jenis || '').trim();
+      if (u === 'ATM' && j === 'Transfer') return 5000;
+      if (!nom || nom <= 0) return 0;
       if (u === 'MATERAI') return nom;
-      if (u === 'ATM' && jenis === 'Transfer') return 5000;
       return nom <= 99999 ? 3000 : Math.ceil(nom / 1000000) * 5000;
     }
     function perbaruiKeuntungan() {
