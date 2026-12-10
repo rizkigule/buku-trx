@@ -939,7 +939,7 @@
       const tarik = parseAngka($('tarikSaldoInput').value);
       const omzet = getTotalOmzetAktif();
       const saldo = getSaldoOtomatis(tab, tarik);
-      const untung = omzet - saldo;
+      const untung = omzet - saldo + tarik;
       const saldoEl = $('sumSaldoTop');
       saldoEl.textContent = 'Rp ' + formatRupiah(saldo);
       saldoEl.classList.toggle('loss', saldo < 0);
