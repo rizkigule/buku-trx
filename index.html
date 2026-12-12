@@ -645,8 +645,8 @@
     function hitungKeuntunganOtomatis(nom, app, jenis) {
       const u = String(app || '').trim().toUpperCase();
       const j = String(jenis || '').trim();
-      if (u === 'ATM' && j === 'Transfer') return 5000;
       if (!nom || nom <= 0) return 0;
+      if (u === 'ATM' && j === 'Transfer') return 5000;
       if (u === 'MATERAI') return nom;
       return nom <= 99999 ? 3000 : Math.ceil(nom / 1000000) * 5000;
     }
